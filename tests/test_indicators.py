@@ -75,7 +75,8 @@ class Indicators(unittest.TestCase):
         b = write_csv([200 - i for i in range(60)], name="BBB.csv")
         out = os.path.join(tempfile.mkdtemp(), "t.md")
         self.assertEqual(ind.main([a, b, "/nonexistent.csv", "--out", out]), 0)
-        text = open(out).read()
+        with open(out) as fh:
+            text = fh.read()
         self.assertIn("| AAA |", text)
         self.assertIn("| BBB |", text)
         self.assertIn("## Skipped", text)

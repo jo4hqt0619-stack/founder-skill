@@ -161,7 +161,10 @@ Japanese.
 | stocks | `us-risk-manager` | The dissent: event risk, froth, overlap; pass, conditional or reject. |
 
 `/us-stock-desk NVDA TSLA` deep-dives named tickers; `/us-stock-desk --quick`
-reads only the mood. Put your holdings and watchlist in `market/watchlist.md`
+reads only the mood. `/us-stock-desk --pulse` is a light hourly check built
+for the 23-hour session (Sunday 9 p.m. to Friday 8 p.m. ET, since 6 December
+2026): `session.py` says which session it is, and the pulse skips closed hours,
+flags big moves and news, and calls in the analysts only on an alert. Put your holdings and watchlist in `market/watchlist.md`
 and every run covers them.
 
 ```bash
@@ -218,7 +221,7 @@ skills/founder-brand/        SKILL.md
 skills/founder-ops/          SKILL.md
 skills/founder-launch/       SKILL.md
 skills/founder-plan/         SKILL.md, compile.py
-skills/us-stock-desk/        SKILL.md, indicators.py
+skills/us-stock-desk/        SKILL.md, indicators.py, session.py
 agents/                      the ten US stock desk agents
 tests/                       the tests for every tool
 ```

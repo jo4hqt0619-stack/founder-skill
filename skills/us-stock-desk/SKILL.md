@@ -8,8 +8,9 @@ description: >-
   分かれ、経済ニュース・株価・決算から値上がりしそうな銘柄と、今が買い場かを
   1本のデイリーレポートにまとめる。Use when the user says "今日の米国株",
   "米国株デイリー", "地合いは？", "今は買い場？", "値上がりしそうな米国株",
-  "<ティッカー>を詳しく見て", "US market today", "daily stock brief".
-argument-hint: "[空欄=デイリー全体] | <TICKER ...>=個別株の深掘り | --quick"
+  "<ティッカー>を詳しく見て", "US market today", "daily stock brief". --pulse は
+  23時間取引の間ずっと毎時回す軽い巡回（定期実行向け）。
+argument-hint: "[空欄=デイリー全体] | <TICKER ...>=個別株の深掘り | --quick | --pulse"
 ---
 
 # us-stock-desk
@@ -24,6 +25,7 @@ argument-hint: "[空欄=デイリー全体] | <TICKER ...>=個別株の深掘り
   us-equity-analyst と us-technical-analyst、続けて us-risk-manager、最後に
   us-chief-strategist（候補表とウォッチリスト節だけ）を動かす。
 - `--quick`: マクロ・ニュース・セクターの3人とチーフだけ。5分で地合いを見る。
+- `--pulse`: **毎時の巡回**（下の「pulse モード」）。市場が閉まっていれば何もしない。
 
 ## メンバー（agents/ フォルダ、合計10人）
 
@@ -111,6 +113,58 @@ screener.md の候補（最大8銘柄、ウォッチリスト優先）につい�
 ユーザーへの返事は短く: 地合いの一言、買い場の判定、値上がり候補のティッカー
 （最大5つ）、レポートのパス。
 
+## pulse モード（23時間取引の間、毎時）
+
+2026年12月6日から Nasdaq と NYSE Arca は米国株を1日23時間・週5日取引する
+（日曜 21:00 ET 〜 金曜 20:00 ET、月〜木の 20:00〜21:00 ET は休止）。pulse は
+その間ずっと毎時回す前提の**軽い**巡回で、10人全員は動かさない。
+
+1. **今どのセッションか:** `python3 ${CLAUDE_SKILL_DIR}/session.py --json` を実行する。
+   `open` が false（休止・週末・祝日）なら、「休場中、次は <next_session> が
+   <next_change_et> ET から」と1行返して終わる。ファイルも書かない。
+2. **読む:** `market/watchlist.md`（アラートのしきい値が書いてあればそれを使う）と、
+   直近の `market/<日付>/daily-report.md` があればその候補表と撤退ライン。
+3. **自分で調べる（サブエージェントなし）:** 前日終値比で
+   - SPY, QQQ, IWM（または指数先物）、VIX、米10年債利回り、ドル指数、WTI
+   - ウォッチリストと直近レポートの候補銘柄の現在値
+   - この1時間の市場全体のニュースと、それら銘柄のニュース・決算発表
+   夜間・時間外の値は出来高が薄いので、値と一緒にセッション名を書く。取れない値は「未取得」。
+4. **アラート判定（しきい値の既定値。watchlist.md の指定が優先）:**
+   - 指数（SPY/QQQ）が前日終値比 ±1%、VIX が ±10%、10年債が ±10bp
+   - ウォッチリスト・候補銘柄が ±3%、または直近レポートの撤退ライン・検討ゾーンに到達
+   - それら銘柄の重大ニュース（決算、ガイダンス、格付け変更、当局、M&A）
+5. **エスカレーション:**
+   - 個別銘柄のアラート: その銘柄だけ `us-equity-analyst`（材料の確認）、
+     `us-technical-analyst`、`us-risk-manager` を1つのメッセージで起動する
+     （Step 0 のブリーフを `market/<trading_date>/brief.md` に先に書く）。
+   - 指数 ±2% または VIX +20%: `--quick` と同じ4人を動かす。
+   - それ以外は自分のまとめだけ。
+6. **書く:** `market/<trading_date>/pulse/<HHMM>ET.md`
+
+```markdown
+# pulse <trading_date> <HH:MM> ET（<session>）
+ALERT: <件数> / または「アラートなし」
+## 水準（値 / 前日終値比 / 出典・時刻）
+## アラートと理由
+## この1時間のニュース
+## エスカレーションした場合の結論（買い場 / 条件つき / 待ち / 撤退ライン接近）
+```
+
+`minutes_into_session` が60未満（そのセッション最初の pulse）なら、直前の
+セッションの振り返り（例: 通常取引が終わった直後なら当日の引け、夜間取引の
+明けなら夜間の動き）を3〜5行で先頭に足す。
+
+ユーザーへの返事: アラートがあれば1行目にティッカーと理由、なければ
+「アラートなし（<session>）」の1行だけ。定期実行の通知がうるさくならないように。
+
+### 定期実行の組み方
+
+- pulse: 23時間の間、毎時。cron は ET（`CRON_TZ=America/New_York`）で3本に分ける
+  （日曜 21〜23時 / 月〜木 0〜19時と21〜23時 / 金曜 0〜19時）。session.py が
+  祝日と休止を判定するので、多めに起動しても空振りで終わる。
+- デイリー全体（10人）: 平日の寄り前に1回（例 08:40 ET）。pulse はその
+  レポートの候補と撤退ラインを見張る。
+
 ## 毎日自動で回したいとき
 
 ユーザーが望めば、毎営業日の決まった時刻にこのスキルを回すよう案内する
@@ -136,4 +190,5 @@ market/<日付>/brief.md
 market/<日付>/macro.md news.md sectors.md sentiment.md earnings.md
 market/<日付>/screener.md technicals.md indicators.md stocks/<TICKER>.md risk.md
 market/<日付>/daily-report.md       ← これを読む
+market/<日付>/pulse/<HHMM>ET.md     毎時の巡回（--pulse）
 ```
