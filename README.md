@@ -138,6 +138,50 @@ expensiveness, the optimal and the indifference price.
 python3 -m unittest discover -s tests -v
 ```
 
+## Add-on: the US stock desk (米国株デスク)
+
+`skills/us-stock-desk` plus ten agents in `agents/`. Run `/us-stock-desk` each
+trading day and ten analyst agents split the US market between them, then the
+chief strategist writes one daily report to `market/<date>/daily-report.md`:
+the market mood, what moved it, stocks that could rise, and whether now is a
+buying point, with entry conditions and exit lines. Reports are written in
+Japanese.
+
+| team | agent | job |
+| --- | --- | --- |
+| market | `us-chief-strategist` | Reads every memo, calls risk-on or risk-off and "buy now / conditional / wait". |
+| market | `us-macro-economist` | The Fed, Treasury yields, the dollar, oil, economic data and the calendar. |
+| market | `us-news-analyst` | Economic and company news, upgrades and downgrades, winners and losers. |
+| market | `us-sector-analyst` | Indexes, the 11 sector ETFs, where money is rotating, breadth. |
+| market | `us-sentiment-analyst` | VIX, fear and greed, put/call, insider buying, flows. |
+| stocks | `us-earnings-analyst` | Earnings beats, misses, guidance and the coming calendar. |
+| stocks | `us-stock-screener` | Narrows everything above to 5 to 10 candidates. |
+| stocks | `us-equity-analyst` | One per candidate: business, growth, margins, valuation against peers. |
+| stocks | `us-technical-analyst` | Trend, RSI, volume, 52-week high; the buy zone and the stop. |
+| stocks | `us-risk-manager` | The dissent: event risk, froth, overlap; pass, conditional or reject. |
+
+`/us-stock-desk --research` is the weekly hunt: the desk looks for stocks that could rise on its own, whatever you hold, and keeps `market/candidates.md` (up to ten names with catalysts, buy zones and exit lines) and `market/track-record.md` (every pick against SPY, misses included). `/us-stock-desk NVDA TSLA` deep-dives named tickers; `/us-stock-desk --quick`
+reads only the mood. `/us-stock-desk --pulse` is a light hourly check built
+for the 23-hour session (Sunday 9 p.m. to Friday 8 p.m. ET, since 6 December
+2026): `session.py` says which session it is, and the pulse skips closed hours,
+flags big moves and news, and calls in the analysts only on an alert. Put your holdings and watchlist in `market/watchlist.md`
+and every run covers them too (optional).
+
+```bash
+python3 skills/us-stock-desk/indicators.py market/prices/*.csv --out market/2026-12-19/indicators.md
+```
+
+**`indicators.py`** reads daily price CSVs (most vendor and broker downloads work as
+they are) and reports SMA 20/50/200, RSI 14, ATR 14, distance from the 52-week
+high, volume against its 20-day average, returns and rule-based labels
+(pullback in uptrend, breakout on volume, overbought, oversold). The agents
+fetch prices and news from public sources; every number carries its source and
+time, and anything they cannot fetch is marked as missing, never guessed.
+
+**Simulated analysts, not advice.** The desk organises public information. It
+does not know the future, it does not tell you to buy or sell, and it cannot
+see your finances. You make the call.
+
 ## Fine print
 
 **The board applies published frameworks. It is not those people.** The three
@@ -177,6 +221,8 @@ skills/founder-brand/        SKILL.md
 skills/founder-ops/          SKILL.md
 skills/founder-launch/       SKILL.md
 skills/founder-plan/         SKILL.md, compile.py
+skills/us-stock-desk/        SKILL.md, indicators.py, session.py
+agents/                      the ten US stock desk agents
 tests/                       the tests for every tool
 ```
 
