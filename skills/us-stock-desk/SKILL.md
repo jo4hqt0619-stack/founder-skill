@@ -124,7 +124,8 @@ screener.md の候補（最大8銘柄、ウォッチリスト優先）につい�
    `open` が false（休止・週末・祝日）なら、「休場中、次は <next_session> が
    <next_change_et> ET から」と1行返して終わる。ファイルも書かない。
 2. **読む:** `market/watchlist.md`（アラートのしきい値が書いてあればそれを使う）と、
-   直近の `market/<日付>/daily-report.md` があればその候補表と撤退ライン。
+   いちばん新しい `market/<日付>/daily-report.md` の候補表と撤退ライン。定期実行では
+   先に下の「レポートの保存」の手順1で `market-reports` ブランチから取ってくる。
 3. **自分で調べる（サブエージェントなし）:** 前日終値比で
    - SPY, QQQ, IWM（または指数先物）、VIX、米10年債利回り、ドル指数、WTI
    - ウォッチリストと直近レポートの候補銘柄の現在値
@@ -157,6 +158,28 @@ ALERT: <件数> / または「アラートなし」
 
 ユーザーへの返事: アラートがあれば1行目にティッカーと理由、なければ
 「アラートなし（<session>）」の1行だけ。定期実行の通知がうるさくならないように。
+
+## レポートの保存（定期実行、`market-reports` ブランチ）
+
+定期実行のセッションは使い捨てなので、`market/` は `market-reports` ブランチに
+置く。ウォッチリストもそこに置く（ユーザーはこのブランチの
+`market/watchlist.md` を編集する）。
+
+1. **取ってくる（デイリーも pulse も最初に）:**
+   `git fetch origin market-reports && git checkout FETCH_HEAD -- market`
+   これで作業ツリーに `market/watchlist.md` と過去のレポートが入る。
+2. **保存する（デイリーだけ。pulse は push しない）:** Step 5 のあと、
+   ```bash
+   D=<trading_date>
+   git fetch origin market-reports
+   git worktree add --detach /tmp/market-reports FETCH_HEAD
+   mkdir -p /tmp/market-reports/market && cp -r market/$D /tmp/market-reports/market/
+   cd /tmp/market-reports && git add market/$D
+   git commit -m "daily report $D" && git push origin HEAD:market-reports
+   ```
+   保存するのは `market/<trading_date>/` だけ（価格CSVや他のファイルは入れない）。
+   push が拒否されたら、手順1からやり直して1回だけ再試行する。それでも駄目なら
+   返事にそう書く。このブランチ以外には push しない。
 
 ### 定期実行の組み方
 
