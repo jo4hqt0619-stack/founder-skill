@@ -68,9 +68,10 @@ argument-hint: "[空欄=デイリー全体] | <TICKER ...>=個別株の深掘り
 - ユーザーからの注文: <「半導体を重点的に」など。なければ「なし」>
 - 出力フォルダ: market/<日付>/
 - indicators.py: <このスキルの indicators.py の絶対パス>
-- 価格CSVの取り方: 例 `curl -sL "https://stooq.com/q/d/l/?s=<ticker小文字>.us&i=d" -o market/prices/<TICKER>.csv`
-  （取れなければ Yahoo Finance の履歴ダウンロードや、ユーザーが置いたCSVを使う。
-  どれも駄目なら「未取得」とし、数字を作らない）
+- 価格CSVの取り方: ユーザーがデータAPIのキーを環境に保存していれば、その日足
+  CSVを `market/prices/<TICKER>.csv` に保存する。なければ、ユーザーが置いたCSVを使う。
+  どちらもなければ indicators.py は使わず、信頼できる相場ページの数値を出典つきで使い、
+  計算が要る指標は「未取得」とする。ボット確認やログインのあるサイトは回避しない。
 - 使い方: `python3 <indicators.py> market/prices/*.csv --out market/<日付>/indicators.md`
 ```
 

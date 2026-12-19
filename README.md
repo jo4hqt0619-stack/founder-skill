@@ -171,7 +171,7 @@ and every run covers them.
 python3 skills/us-stock-desk/indicators.py market/prices/*.csv --out market/2026-12-19/indicators.md
 ```
 
-**`indicators.py`** reads daily price CSVs (Stooq or Yahoo downloads work as
+**`indicators.py`** reads daily price CSVs (most vendor and broker downloads work as
 they are) and reports SMA 20/50/200, RSI 14, ATR 14, distance from the 52-week
 high, volume against its 20-day average, returns and rule-based labels
 (pullback in uptrend, breakout on volume, overbought, oversold). The agents

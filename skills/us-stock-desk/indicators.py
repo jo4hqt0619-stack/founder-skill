@@ -12,7 +12,8 @@ and rule-based setup labels (uptrend pullback, breakout, overbought, ...).
 
 CSV columns (header names, any case): Date and Close are required; High, Low
 and Volume are used when present. "Adj Close" is preferred over Close when both
-exist. Stooq and Yahoo Finance daily downloads both work as they are. Rows must
+exist ("timestamp" is accepted for Date). Most daily-history CSV downloads
+(data vendors' APIs, broker exports) work as they are. Rows must
 be one per trading day; they are sorted by date, and rows with no close are
 dropped. The ticker is taken from the file name (AAPL.csv, aapl.us.csv -> AAPL).
 
@@ -52,6 +53,8 @@ def read(path):
         if not reader.fieldnames:
             raise IndicatorError("%s: empty file" % path)
         cols = {c.strip().lower(): c for c in reader.fieldnames if c}
+        if "date" not in cols and "timestamp" in cols:   # Alpha Vantage style
+            cols["date"] = cols["timestamp"]
         if "date" not in cols or ("close" not in cols and "adj close" not in cols):
             raise IndicatorError("%s: needs Date and Close columns, found %s" % (path, reader.fieldnames))
         ckey = cols.get("adj close") or cols["close"]
