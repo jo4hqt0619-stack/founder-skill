@@ -6,7 +6,11 @@ import unittest
 from _load import ROOT, SKILLS_DIR
 
 SKILLS = ["founder-board", "founder-marketing", "founder-cfo", "founder-consumer", "founder-launch",
-          "founder-pricing", "founder-offer", "founder-competitors", "founder-brand", "founder-ops", "founder-plan"]
+          "founder-pricing", "founder-offer", "founder-competitors", "founder-brand", "founder-ops", "founder-plan",
+          "us-stock-desk"]
+AGENTS = ["us-chief-strategist", "us-macro-economist", "us-news-analyst", "us-sector-analyst",
+          "us-sentiment-analyst", "us-earnings-analyst", "us-stock-screener", "us-equity-analyst",
+          "us-technical-analyst", "us-risk-manager"]
 ABOUT = ("Eleven free Claude skills that test a business before you launch it: a board trained on Hormozi, "
          "Thiel and Jobs, a marketing director, a CFO, and a consumer panel of 100 buyer agents. Free, MIT.")
 
@@ -30,7 +34,7 @@ def text_files():
 
 
 class Repo(unittest.TestCase):
-    def test_eleven_skill_folders(self):
+    def test_skill_folders(self):
         found = sorted(d for d in os.listdir(SKILLS_DIR) if os.path.isfile(os.path.join(SKILLS_DIR, d, "SKILL.md")))
         self.assertEqual(found, sorted(SKILLS))
 
@@ -47,6 +51,19 @@ class Repo(unittest.TestCase):
             _, text = frontmatter(os.path.join(SKILLS_DIR, s, "SKILL.md"))
             for tool in re.findall(r"\$\{CLAUDE_SKILL_DIR\}/([\w.\-/]+\.(?:py|md))", text):
                 self.assertTrue(os.path.exists(os.path.normpath(os.path.join(SKILLS_DIR, s, tool))), "%s: %s" % (s, tool))
+
+    def test_ten_desk_agents(self):
+        agents_dir = os.path.join(ROOT, "agents")
+        found = sorted(f[:-3] for f in os.listdir(agents_dir) if f.endswith(".md"))
+        self.assertEqual(found, sorted(AGENTS))
+        _, desk = frontmatter(os.path.join(SKILLS_DIR, "us-stock-desk", "SKILL.md"))
+        for a in AGENTS:
+            fm, text = frontmatter(os.path.join(agents_dir, a + ".md"))
+            self.assertIn("name: %s\n" % a, fm + "\n", a)
+            self.assertRegex(fm, r"description: ", a)
+            self.assertRegex(fm, r"tools: ", a)
+            self.assertIn("`%s`" % a, desk, "%s is not wired into the desk skill" % a)
+            self.assertIn("market/<日付>/", text, a)
 
     def test_plugin_manifests(self):
         with open(os.path.join(ROOT, ".claude-plugin", "plugin.json")) as fh:
