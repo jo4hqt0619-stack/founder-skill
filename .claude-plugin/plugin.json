@@ -1,6 +1,6 @@
 {
   "name": "founder-skill",
-  "description": "Eleven free Claude skills that test a business before you launch it: a board trained on Hormozi, Thiel and Jobs, a marketing director, a CFO, and a consumer panel of 100 buyer agents. Free, MIT.",
+  "description": "Twelve free Claude skills that test a business before you launch it: a board trained on Hormozi, Thiel and Jobs, a marketing director, a CFO, a consumer panel of 100 buyer agents, and a TikTok team of ten employees. Free, MIT.",
   "version": "1.0.0",
   "author": {
     "name": "Jake Schincariol",
@@ -16,6 +16,7 @@
     "business-plan",
     "unit-economics",
     "market-validation",
-    "subagents"
+    "subagents",
+    "tiktok"
   ]
 }

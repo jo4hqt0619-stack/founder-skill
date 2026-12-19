@@ -1,18 +1,22 @@
 # The Founder skill
 
-Eleven Claude skills that test a business before you launch it. Free, MIT, no
-signup, no API key, nothing to connect.
+Twelve Claude skills that test a business before you launch it, and run its
+TikTok. Free, MIT, no signup, no API key, nothing to connect.
 
 `skills/founder-board` `skills/founder-marketing` `skills/founder-cfo`
 `skills/founder-consumer` `skills/founder-launch` `skills/founder-pricing`
 `skills/founder-offer` `skills/founder-competitors` `skills/founder-brand`
-`skills/founder-ops` `skills/founder-plan`
+`skills/founder-ops` `skills/founder-plan` `skills/founder-tiktok`
 
 One of them is your board of directors, trained on the frameworks of Alex
 Hormozi, Peter Thiel and Steve Jobs. One is your marketing director. One is your
 CFO and finds your real profit margins. And one is the consumer panel: it spins
 up 100 buyer agents trained on your target customer and runs your business
 through 100 buyer scenarios.
+
+And one is a TikTok team of ten employees, each a sub-agent with one job, who
+run the account week by week: trends, ideas, scripts, shot lists, edits, a
+compliance check on every video, comment replies and the numbers.
 
 So you know how to launch, how to market and how to actually make money, before
 you spend thousands of dollars finding out the hard way.
@@ -50,7 +54,7 @@ but the method works.
 
 The tools need Python 3.8 or newer. Nothing to pip install.
 
-## The eleven
+## The twelve
 
 | command | job | what it does |
 | --- | --- | --- |
@@ -65,6 +69,7 @@ The tools need Python 3.8 or newer. Nothing to pip install.
 | `/founder-ops` | Operations Manager | Suppliers, staffing, day-one routines, tools, the permits to check and a risk register, feeding real costs back to the CFO. |
 | `/founder-launch` | Launch Lead | A cheap real-world test first, then a dated countdown, the launch-day run sheet and the first 30 days. |
 | `/founder-plan` | Business Planner | Compiles everything into one business plan with a verdict computed from the numbers: Profitable, Not yet or Incomplete. |
+| `/founder-tiktok` | TikTok Team | Ten employees (Head of TikTok, Trend Researcher, Audience Analyst, Hook Writer, Scriptwriter, Director, Editor, Community Manager, Data Analyst, Compliance) plan, script, check and review the account every week. You film and post. |
 
 ## How to use it
 
@@ -105,18 +110,26 @@ input is in the example files in this repo, so you can run the tools on it.)
    computed, not written: Profitable only if every unit earns money, year 1 makes
    a profit, break-even fits capacity and enough of the panel buys.
 
+Once the business is live, **`/founder-tiktok`** runs its TikTok. `setup` writes
+the account brief; `week` runs the ten employees through research, ideas, picks,
+scripts, shot lists, edit specs and a compliance check, and hands you a shoot-day
+list and a posting calendar; `review videos.csv` reads your TikTok Studio export
+and sets next week's goal; `replies` drafts answers to comments for you to post.
+The team never logs in or posts for you.
+
 You can also run any one on its own. `/founder-consumer --quick` on an idea you
 are only thinking about is a good way to find out if you should.
 
 ## The tools
 
-Four of them, all standard-library Python. None touch the network.
+Five of them, all standard-library Python. None touch the network.
 
 ```bash
 python3 skills/founder-cfo/unit_economics.py founder/numbers.json --out founder/cfo.md   # margins, break-even, year 1
 python3 skills/founder-consumer/panel.py init --customer founder/customer.json --pitch founder/pitch.md
 python3 skills/founder-pricing/van_westendorp.py founder/panel/answers --price 6.50       # the acceptable price range
 python3 skills/founder-plan/compile.py --dir founder                                     # the plan and its verdict
+python3 skills/founder-tiktok/tiktok_metrics.py videos.csv --out founder/tiktok/metrics/report.md  # what worked on TikTok
 ```
 
 **`unit_economics.py`** reads one JSON (example: `skills/founder-cfo/example.json`)
@@ -133,6 +146,12 @@ CSV from a real survey) and finds the points of marginal cheapness and
 expensiveness, the optimal and the indifference price.
 
 **`compile.py`** assembles the plan and computes the verdict.
+
+**`tiktok_metrics.py`** reads one row per video (example:
+`skills/founder-tiktok/videos.example.csv`) and reports engagement, share, save
+and watch rates, followers per 1,000 views, the top and weakest videos with a
+likely cause, and results by format and by week, all against the account's own
+medians. A missing column is skipped and named, never filled in.
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -159,6 +178,10 @@ payroll and tax with an accountant.
 **Research uses public sources, with links.** No invented competitors, prices,
 reviews or quotes. No scraping against a site's terms.
 
+**The TikTok team prepares; you publish.** It does not log in, post, like,
+follow, comment or message, and uses no growth tricks against TikTok's terms. Not
+affiliated with TikTok or ByteDance.
+
 **Not financial, legal or tax advice.** Permits, trademarks and claims depend on
 where you are. The skills tell you what to check and where; a professional
 confirms it.
@@ -177,6 +200,7 @@ skills/founder-brand/        SKILL.md
 skills/founder-ops/          SKILL.md
 skills/founder-launch/       SKILL.md
 skills/founder-plan/         SKILL.md, compile.py
+skills/founder-tiktok/       SKILL.md, team.md, tiktok_metrics.py, videos.example.csv
 tests/                       the tests for every tool
 ```
 
