@@ -30,11 +30,20 @@ Tool in this folder:
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/org.py" --dir founder          # the status board and the next wave
 python3 "${CLAUDE_SKILL_DIR}/org.py" --dir founder --json   # the same, for you to read
-python3 "${CLAUDE_SKILL_DIR}/org.py" --dir founder --html founder/ceo/status.html --running <depts>
+python3 "${CLAUDE_SKILL_DIR}/org.py" --dir founder --html founder/ceo/status.html --running <depts> [--lang ja]
 ```
 
-`--html` writes the status page the founder watches: progress, the org chart with
-each department's state, the waves, the decisions waiting for them and the log.
+`--html` writes the status page the founder watches, drawn as diagrams: progress,
+the org chart as a tree (founder, CEO, divisions, departments), the flow of work
+through the waves with a badge on every department that has a decision waiting for
+the founder, those decisions as cards, and the log as a timeline.
+
+**Speak the founder's language.** Write the charter, the decisions log and the CEO
+report in the language the founder writes to you in, and render the page in it:
+`--lang ja` for Japanese (headings, department names, states and gates are
+translated; the decisions appear as you wrote them). Keep the log's fixed parts as
+they are (`gate: <department>`, `by: CEO`, `by: founder`, `by: pending founder`,
+`why:`): the page reads them.
 
 If `${CLAUDE_SKILL_DIR}` is not expanded, use the base directory Claude Code printed
 for this skill. The departments' folders sit next to this one: `../founder-cfo/`

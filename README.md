@@ -155,7 +155,10 @@ no idea.
 because something they read changed, and what can run next. The CEO also writes
 it as a page, `founder/ceo/status.html`, after every wave: progress, the org chart
 with each department's state, the waves, the decisions waiting for you and the log.
-Open it in a browser and watch the company work.
+It is drawn as diagrams: the org chart as a tree, the flow of work through the
+waves with a badge where a decision waits for you, open decisions as cards, the log
+as a timeline. `--lang ja` draws it in Japanese. Open it in a browser and watch the
+company work.
 
 A whole run, every file it wrote, is in `examples/moss-matcha/`: start with
 `founder/ceo/status.html` and `founder/ceo/report.md`.
@@ -173,7 +176,7 @@ python3 skills/founder-consumer/panel.py init --customer founder/customer.json -
 python3 skills/founder-pricing/van_westendorp.py founder/panel/answers --price 6.50       # the acceptable price range
 python3 skills/founder-plan/compile.py --dir founder                                     # the plan and its verdict
 python3 skills/founder-ceo/org.py --dir founder                                          # the status board, next wave
-python3 skills/founder-ceo/org.py --dir founder --html founder/ceo/status.html --refresh 30  # the same as a page
+python3 skills/founder-ceo/org.py --dir founder --html founder/ceo/status.html --refresh 30  # the same as a page (--lang ja)
 python3 skills/founder-ideas/ideas.py rank --budget 40000 --out founder/ideas/shortlist.md  # rank new-business ideas
 ```
 

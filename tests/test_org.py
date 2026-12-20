@@ -117,12 +117,30 @@ class Org(unittest.TestCase):
         page = org.render_html(org.report(self.d), refresh=30, running=["competitors"])
         self.assertIn("Moss &lt;Matcha&gt;", page)  # escaped
         self.assertIn('content="30"', page)
-        self.assertIn("1 <small>of 11 departments done", page)
+        self.assertIn("1<small>of 11 departments done", page)
         self.assertIn("Running: competitors", page)
         self.assertIn("Raise cash or cut costs", page.split("Waiting for the founder")[1].split("Decisions made")[0])
         self.assertIn("no PASS", page.split("Decisions made")[1])
         self.assertIn('href="../board.md"', page)
         self.assertEqual([d["by"] for d in org.decisions(self.d)], ["CEO", "pending founder"])
+        # the CFO card carries the founder's open decision, as a badge in the tree and the flow
+        self.assertIn("1 for the founder", page)
+        self.assertIn('class="branches"', page)
+        self.assertIn("<svg class=\"flow\"", page)
+
+    def test_status_page_in_japanese(self):
+        self.write("ceo/charter.md")
+        self.write("idea.md")
+        self.write("board.md")
+        with open(os.path.join(self.d, "ceo", "decisions.md"), "w") as fh:
+            fh.write("- 2026-12-20 | gate: cfo | 資金を増やすか固定費を下げる | by: pending founder | why: 資金不足\n"
+                     "- 2026-12-20 | charter | サンプルで実行 | by: founder | why: 依頼\n")
+        page = org.render_html(org.report(self.d), running=["competitors"], lang="ja")
+        self.assertIn('<html lang="ja">', page)
+        for text in ("組織図", "仕事の流れ", "創業者の判断待ち", "決定の記録", "実行中: 競合調査", "取締役会",
+                     "関門: CFO（財務）", "判断待ち 1 件", "決定者 創業者", "指示書", "段階 6", "並列"):
+            self.assertIn(text, page)
+        self.assertNotIn("Waiting for the founder", page)
 
     def test_render_and_json(self):
         self.write("ceo/charter.md")
