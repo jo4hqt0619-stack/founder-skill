@@ -8,7 +8,8 @@ signup, no API key, nothing to connect.
 `skills/founder-offer` `skills/founder-competitors` `skills/founder-brand`
 `skills/founder-ops` `skills/founder-plan`
 
-Plus `skills/founder-ceo`, which runs all eleven as one company.
+Plus `skills/founder-ceo`, which runs all eleven as one company, and
+`skills/founder-ideas`, which finds the business when you don't have one yet.
 
 One of them is your board of directors, trained on the frameworks of Alex
 Hormozi, Peter Thiel and Steve Jobs. One is your marketing director. One is your
@@ -137,6 +138,19 @@ it ends with the business plan and `founder/ceo/report.md`.
                                    cfo         ops, launch
 ```
 
+No idea yet? **`/founder-ideas`** is the new-business department. Five idea
+scouts run in parallel, each a sub-agent on one lens (problems people complain
+about, your own edge, businesses next to one you run, what is changing, models
+proven elsewhere). One screener scores every idea on the same rubric (pain, will
+they pay, can you reach them, fit, edge), `ideas.py` drops what breaks your budget
+or can't be tested within a month and ranks the rest, and you pick. The pick
+becomes `founder/idea.md` for the board. `/founder-ceo` runs it first when there is
+no idea.
+
+```
+/founder-ideas --budget 40000 a nurse in Osaka, weekends only, no inventory
+```
+
 `org.py` is its status board: which departments are done, which need redoing
 because something they read changed, and what can run next.
 
@@ -145,7 +159,7 @@ are only thinking about is a good way to find out if you should.
 
 ## The tools
 
-Five of them, all standard-library Python. None touch the network.
+Six of them, all standard-library Python. None touch the network.
 
 ```bash
 python3 skills/founder-cfo/unit_economics.py founder/numbers.json --out founder/cfo.md   # margins, break-even, year 1
@@ -153,6 +167,7 @@ python3 skills/founder-consumer/panel.py init --customer founder/customer.json -
 python3 skills/founder-pricing/van_westendorp.py founder/panel/answers --price 6.50       # the acceptable price range
 python3 skills/founder-plan/compile.py --dir founder                                     # the plan and its verdict
 python3 skills/founder-ceo/org.py --dir founder                                          # the status board, next wave
+python3 skills/founder-ideas/ideas.py rank --budget 40000 --out founder/ideas/shortlist.md  # rank new-business ideas
 ```
 
 **`unit_economics.py`** reads one JSON (example: `skills/founder-cfo/example.json`)
@@ -172,6 +187,10 @@ expensiveness, the optimal and the indifference price.
 
 **`org.py`** reads `founder/` and shows each department as done, redo, ready,
 stale or waiting, and the next wave that can run. It never runs anything.
+
+**`ideas.py`** checks the idea list, drops ideas over budget, too slow to test or
+scored 1 on pain or pay, and ranks the rest on a weighted score. It never scores
+an idea itself.
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -217,6 +236,7 @@ skills/founder-ops/          SKILL.md
 skills/founder-launch/       SKILL.md
 skills/founder-plan/         SKILL.md, compile.py
 skills/founder-ceo/          SKILL.md, org.py
+skills/founder-ideas/        SKILL.md, ideas.py
 tests/                       the tests for every tool
 ```
 

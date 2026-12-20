@@ -37,6 +37,14 @@ class Org(unittest.TestCase):
         self.assertEqual(nxt["step"], "charter")
         self.assertEqual(nxt["write"], ["founder/ceo/charter.md", "founder/idea.md"])
 
+    def test_no_idea_points_to_founder_ideas_then_the_pick(self):
+        self.write("ceo/charter.md")
+        self.assertEqual(org.next_wave(org.survey(self.d), self.d),
+                         {"step": "ideas", "write": ["founder/idea.md"], "departments": []})
+        self.write("ideas/shortlist.md")
+        self.assertEqual(org.next_wave(org.survey(self.d), self.d)["step"], "pick")
+        self.assertIn("founder picks", org.render(org.report(self.d)))
+
     def test_first_wave_is_board_and_competitors(self):
         self.write("ceo/charter.md")
         self.write("idea.md")
@@ -82,6 +90,19 @@ class Org(unittest.TestCase):
         self.assertEqual(s["ops"], "stale")
         self.assertEqual(s["plan"], "stale")
         self.assertEqual(org.next_wave(org.survey(self.d))["departments"], ["cfo"])
+
+    def test_the_offer_retest_does_not_send_pricing_back(self):
+        for name, out, _, _ in org.DEPARTMENTS:
+            if name in ("offer", "cfo"):
+                break
+            self.write(out)
+        self.write(self.dept("consumer"))  # the offer re-tests its pitch on the panel
+        self.write(self.dept("offer"))     # and finishes after it
+        s = self.states()
+        self.assertEqual((s["pricing"], s["offer"], s["cfo"]), ("done", "done", "ready"))
+        self.write(self.dept("consumer"))  # a panel rerun after the offer still counts
+        s = self.states()
+        self.assertEqual((s["pricing"], s["offer"]), ("redo", "stale"))
 
     def test_render_and_json(self):
         self.write("ceo/charter.md")

@@ -3,7 +3,8 @@
 
 Reads founder/ and says, for each of the eleven departments, whether its work is
 done, needs redoing (something it reads changed after it ran), is ready to start
-or is waiting on another department. Then prints the next wave: the departments
+or is waiting on another department. With no idea yet, it points to founder-ideas,
+the new-business department, which runs before the eleven. Then prints the next wave: the departments
 that can run now, together.
 
     python3 org.py                    # reads ./founder
@@ -44,8 +45,14 @@ DEPARTMENTS = [
                                    "marketing", "ops", "brand", "launch"], "main"),
 ]
 NAMES = [d[0] for d in DEPARTMENTS]
+# A rerun of the key that the value department started and finished after (founder-offer
+# re-tests its pitch on the panel) is part of that department's work. It does not send the
+# departments between them (pricing) back, or the run would loop: offer -> panel -> pricing
+# -> offer. A panel rerun after the offer finished still counts.
+ABSORBED = {"consumer": "offer"}
 CHARTER = "ceo/charter.md"
 IDEA = "idea.md"
+SHORTLIST = "ideas/shortlist.md"  # written by founder-ideas
 
 
 def _mtime(path):
@@ -57,12 +64,19 @@ def _mtime(path):
 
 def survey(folder):
     """One row per department, in pack order."""
+    outputs = dict((d[0], d[1]) for d in DEPARTMENTS)
+    absorbed = set()
+    for dep, by in ABSORBED.items():
+        t_dep, t_by = _mtime(os.path.join(folder, outputs[dep])), _mtime(os.path.join(folder, outputs[by]))
+        if t_dep is not None and t_by is not None and t_by >= t_dep:
+            absorbed.add(dep)
     rows, fresh, stamp = [], {}, {}
     for name, out, after, how in DEPARTMENTS:
         t = _mtime(os.path.join(folder, out))
         stamp[name] = t
         deps_fresh = all(fresh[a] for a in after)
-        newer_dep = [a for a in after if t is not None and stamp[a] is not None and stamp[a] > t]
+        newer_dep = [a for a in after if t is not None and stamp[a] is not None and stamp[a] > t
+                     and not (a in absorbed and ABSORBED[a] != name)]
         fresh[name] = t is not None and deps_fresh and not newer_dep
         if fresh[name]:
             state = "done"
@@ -87,8 +101,11 @@ def next_wave(rows, folder=None):
     """What can run now. Before anything: the charter and the idea file."""
     if folder is not None:
         need = [f for f in (CHARTER, IDEA) if not os.path.exists(os.path.join(folder, f))]
-        if need:
+        if CHARTER in need:
             return {"step": "charter", "write": ["founder/" + f for f in need], "departments": []}
+        if need:  # a charter, but no idea yet: the founder writes one, or founder-ideas finds one
+            shortlist = os.path.exists(os.path.join(folder, SHORTLIST))
+            return {"step": "pick" if shortlist else "ideas", "write": ["founder/" + IDEA], "departments": []}
     wave = [r["department"] for r in rows if r["state"] in ("ready", "redo")]
     if not wave:
         return {"step": "finished", "write": [], "departments": []}
@@ -115,6 +132,10 @@ def render(rep):
     lines.append("")
     if nxt["step"] == "charter":
         lines.append("Next: the charter. Write " + " and ".join(nxt["write"]) + " first.")
+    elif nxt["step"] == "ideas":
+        lines.append("Next: no idea yet. Take it from the founder, or run founder-ideas to find one.")
+    elif nxt["step"] == "pick":
+        lines.append("Next: the founder picks from founder/ideas/shortlist.md; write founder/idea.md for the pick.")
     elif nxt["step"] == "finished":
         lines.append("Next: nothing. Every department is done; write the CEO report.")
     else:

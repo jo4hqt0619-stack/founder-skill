@@ -57,7 +57,9 @@ element of the stack moves which score.
 ## Step 5: re-test it
 
 Write the new offer into `founder/pitch.md` (keep the old one as
-`founder/pitch-v1.md`) and run `/founder-consumer --quick` with the same seed.
+`founder/pitch-v1.md`), move `founder/panel/` to `founder/panel-v1/` (`panel.py
+init` keeps old answers, so without the move the re-test would reuse them), and
+run `/founder-consumer --quick` with the same seed.
 Report the buy rate before and after and which objections dropped. If nothing
 moved, say so: the problem may be the market or the price, not the offer.
 

@@ -10,13 +10,15 @@ description: >-
   decision that is theirs (price, idea, spend, a pivot). Ends with the business plan
   and a CEO report. Use when the user says "run the whole thing", "run my company",
   "do everything", "take it from idea to plan", "act as my CEO", "what is the status",
-  or wants the founder pack run end to end without calling each skill by hand.
+  or wants the founder pack run end to end without calling each skill by hand. With
+  no idea yet, it starts with founder-ideas, the new-business department.
 argument-hint: "[--quick] [--status] [--from <dept>] [--until <dept>] [--only <dept>,...] <the idea, or blank>"
 ---
 
 # founder-ceo
 
-The other eleven skills are departments. This one runs the company: it decides who
+The other skills are departments: founder-ideas finds the business, and eleven
+test and plan it. This one runs the company: it decides who
 works on what and in what order, checks the work, and brings the founder only the
 decisions that are theirs.
 
@@ -41,11 +43,11 @@ and so on.
                             |
                            CEO   (founder-ceo: process, gates, decisions log)
                             |
-  +---------+-----------+---+------+-----------+-----------+
-  Strategy  Research    Customer   Finance     Go to market  Close
-  board     competitors consumer   pricing     marketing     plan
-                                   offer       brand
-                                   cfo         ops, launch
+  +-----------+---------+-----------+---+------+-----------+-----------+
+  New business Strategy Research    Customer   Finance     Go to market  Close
+  ideas        board    competitors consumer   pricing     marketing     plan
+                                               offer       brand
+                                               cfo         ops, launch
 ```
 
 ## The one rule: the CEO runs the process, the founder owns the business
@@ -54,7 +56,8 @@ The CEO may decide alone: the order of work, which departments run in parallel,
 sending a department's work back once to fix a gap, the panel size the founder
 already agreed to, and what to write in the decisions log.
 
-Only the founder decides: the idea, the target customer, the price, any spend, the
+Only the founder decides: the idea (including which of founder-ideas' shortlist to
+take), the target customer, the price, any spend, the
 launch date, dropping or adding a product, a pivot, running past a failing gate,
 and anything that sends the same department back a second time. When one of these
 comes up, stop, lay out the options with the numbers behind each, give your
@@ -90,6 +93,13 @@ still unknown (at most eight questions, grouped):
 5. Authority: anything else the founder lets the CEO decide alone, or wants to be
    asked about.
 
+If the founder has no idea yet, or asks for new ones, ask only questions 2 to 5
+now, write the charter, and run founder-ideas yourself (Skill tool; it starts its
+own sub-agents). Its brief takes the founder's skills, money, place and limits from
+the charter. The founder picks from `founder/ideas/shortlist.md`; that pick is a
+founder decision and goes in the log. `org.py` shows `ideas`, then `pick`, until
+`founder/idea.md` exists.
+
 Write `founder/idea.md` if it is missing (the shape is in founder-board's Step 0),
 then `founder/ceo/charter.md`:
 
@@ -116,6 +126,7 @@ The waves, in order:
 
 | wave | departments | how |
 | --- | --- | --- |
+| 0 | ideas, only with no idea yet | yourself (it starts the scouts); then the founder picks |
 | 1 | board + competitors | competitors as a sub-agent in the background, then the board yourself |
 | 2 | consumer | yourself (it starts the buyer sub-agents) |
 | 3 | pricing | sub-agent |
@@ -130,7 +141,7 @@ The waves, in order:
 
 ## Step 3: running a department
 
-**`runs: main`** (board, consumer, offer, plan). These start their own sub-agents,
+**`runs: main`** (ideas, board, consumer, offer, plan). These start their own sub-agents,
 and a sub-agent cannot start another, so run them yourself with the Skill tool
 (`founder-board`, or `founder-skill:founder-board` if installed as a plugin), with
 the arguments the charter implies (`--quick` for a 20-buyer panel). When the skill
