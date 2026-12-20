@@ -1,0 +1,98 @@
+import json
+import os
+import shutil
+import tempfile
+import unittest
+
+from _load import load
+
+org = load("founder-ceo", "org")
+
+
+class Org(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.t = 1_000_000
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def write(self, rel, when=None):
+        path = os.path.join(self.d, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as fh:
+            fh.write("x\n")
+        self.t += 10
+        stamp = self.t if when is None else when
+        os.utime(path, (stamp, stamp))
+
+    def dept(self, name):
+        return dict((d[0], d[1]) for d in org.DEPARTMENTS)[name]
+
+    def states(self):
+        return {r["department"]: r["state"] for r in org.survey(self.d)}
+
+    def test_empty_folder_asks_for_the_charter(self):
+        nxt = org.next_wave(org.survey(self.d), self.d)
+        self.assertEqual(nxt["step"], "charter")
+        self.assertEqual(nxt["write"], ["founder/ceo/charter.md", "founder/idea.md"])
+
+    def test_first_wave_is_board_and_competitors(self):
+        self.write("ceo/charter.md")
+        self.write("idea.md")
+        nxt = org.next_wave(org.survey(self.d), self.d)
+        self.assertEqual(nxt, {"step": "run", "write": [], "departments": ["board", "competitors"]})
+        self.assertEqual(self.states()["consumer"], "waiting")
+
+    def test_departments_are_in_dependency_order(self):
+        seen = set()
+        for name, _, after, how in org.DEPARTMENTS:
+            self.assertTrue(set(after) <= seen, name)
+            self.assertIn(how, ("main", "delegate"))
+            seen.add(name)
+
+    def test_main_departments_are_the_ones_that_start_sub_agents(self):
+        main = sorted(d[0] for d in org.DEPARTMENTS if d[3] == "main")
+        self.assertEqual(main, ["board", "consumer", "offer", "plan"])
+
+    def test_waves_run_in_pack_order(self):
+        self.write("ceo/charter.md")
+        self.write("idea.md")
+        waves = []
+        for _ in range(20):
+            nxt = org.next_wave(org.survey(self.d), self.d)
+            if nxt["step"] != "run":
+                break
+            waves.append(nxt["departments"])
+            for d in nxt["departments"]:
+                self.write(self.dept(d))
+        self.assertEqual(waves, [["board", "competitors"], ["consumer"], ["pricing"], ["offer"], ["cfo"],
+                                 ["marketing", "ops"], ["brand"], ["launch"], ["plan"]])
+        self.assertEqual(org.next_wave(org.survey(self.d), self.d)["step"], "finished")
+
+    def test_a_rerun_upstream_marks_downstream_redo_then_stale(self):
+        for name, out, _, _ in org.DEPARTMENTS:
+            self.write(out)
+        self.assertTrue(all(s == "done" for s in self.states().values()))
+        self.write(self.dept("offer"))  # the offer ran again
+        s = self.states()
+        self.assertEqual(s["pricing"], "done")
+        self.assertEqual(s["offer"], "done")
+        self.assertEqual(s["cfo"], "redo")
+        self.assertEqual(s["ops"], "stale")
+        self.assertEqual(s["plan"], "stale")
+        self.assertEqual(org.next_wave(org.survey(self.d))["departments"], ["cfo"])
+
+    def test_render_and_json(self):
+        self.write("ceo/charter.md")
+        self.write("idea.md")
+        self.write("board.md")
+        text = org.render(org.report(self.d))
+        self.assertIn("1 of 11 departments done", text)
+        self.assertIn("Next wave: competitors (delegate)", text)
+        rep = json.loads(json.dumps(org.report(self.d)))
+        self.assertEqual(rep["departments"][0]["output"], "founder/board.md")
+
+
+if __name__ == "__main__":
+    unittest.main()

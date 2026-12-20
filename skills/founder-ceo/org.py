@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""The org chart and status board for founder-ceo. Standard library only, no network.
+
+Reads founder/ and says, for each of the eleven departments, whether its work is
+done, needs redoing (something it reads changed after it ran), is ready to start
+or is waiting on another department. Then prints the next wave: the departments
+that can run now, together.
+
+    python3 org.py                    # reads ./founder
+    python3 org.py --dir path/to/founder
+    python3 org.py --json             # the same, as JSON, for the CEO to read
+
+States:
+    done      its output exists and is newer than everything it depends on
+    redo      its output exists, but a department it depends on ran again since
+    ready     not done yet, and everything it depends on is done
+    stale     its output exists, but a department upstream still has to rerun first
+    waiting   not done yet, and something it depends on is not done either
+
+It never runs a department and never writes into founder/. Exit code 0.
+"""
+
+import argparse
+import json
+import os
+import sys
+
+# (department, the file that says it is done, departments it runs after, how the CEO runs it)
+# "main": the CEO runs it itself with the Skill tool, because it starts its own sub-agents
+#         (sub-agents cannot start sub-agents) or because it is the CEO's own close.
+# "delegate": the CEO hands it to one sub-agent with a brief.
+DEPARTMENTS = [
+    ("board", "board.md", [], "main"),
+    ("competitors", "competitors.md", [], "delegate"),
+    ("consumer", "panel/results.json", ["competitors"], "main"),
+    ("pricing", "pricing.md", ["consumer", "competitors"], "delegate"),
+    ("offer", "offer.md", ["board", "consumer", "pricing"], "main"),
+    ("cfo", "cfo.md", ["pricing", "offer"], "delegate"),
+    ("marketing", "marketing.md", ["competitors", "consumer", "pricing", "offer", "cfo"], "delegate"),
+    ("ops", "ops.md", ["offer", "cfo"], "delegate"),
+    ("brand", "brand.md", ["marketing"], "delegate"),
+    ("launch", "launch.md", ["marketing", "brand", "ops"], "delegate"),
+    ("plan", "business-plan.md", ["board", "competitors", "consumer", "pricing", "offer", "cfo",
+                                   "marketing", "ops", "brand", "launch"], "main"),
+]
+NAMES = [d[0] for d in DEPARTMENTS]
+CHARTER = "ceo/charter.md"
+IDEA = "idea.md"
+
+
+def _mtime(path):
+    try:
+        return os.path.getmtime(path)
+    except OSError:
+        return None
+
+
+def survey(folder):
+    """One row per department, in pack order."""
+    rows, fresh, stamp = [], {}, {}
+    for name, out, after, how in DEPARTMENTS:
+        t = _mtime(os.path.join(folder, out))
+        stamp[name] = t
+        deps_fresh = all(fresh[a] for a in after)
+        newer_dep = [a for a in after if t is not None and stamp[a] is not None and stamp[a] > t]
+        fresh[name] = t is not None and deps_fresh and not newer_dep
+        if fresh[name]:
+            state = "done"
+        elif deps_fresh:
+            state = "redo" if t is not None else "ready"
+        else:
+            state = "stale" if t is not None else "waiting"
+        rows.append({
+            "department": name,
+            "skill": "founder-" + name,
+            "output": "founder/" + out,
+            "after": after,
+            "runs": how,
+            "state": state,
+            "missing": [a for a in after if not fresh[a]],
+            "changed_since": newer_dep,
+        })
+    return rows
+
+
+def next_wave(rows, folder=None):
+    """What can run now. Before anything: the charter and the idea file."""
+    if folder is not None:
+        need = [f for f in (CHARTER, IDEA) if not os.path.exists(os.path.join(folder, f))]
+        if need:
+            return {"step": "charter", "write": ["founder/" + f for f in need], "departments": []}
+    wave = [r["department"] for r in rows if r["state"] in ("ready", "redo")]
+    if not wave:
+        return {"step": "finished", "write": [], "departments": []}
+    return {"step": "run", "write": [], "departments": wave}
+
+
+def report(folder):
+    rows = survey(folder)
+    return {"dir": folder, "departments": rows, "next": next_wave(rows, folder),
+            "done": sum(r["state"] == "done" for r in rows), "of": len(rows)}
+
+
+def render(rep):
+    lines = ["# Status board", "", "%d of %d departments done (%s)" % (rep["done"], rep["of"], rep["dir"]), "",
+             "| department | state | runs | output | why |", "| --- | --- | --- | --- | --- |"]
+    for r in rep["departments"]:
+        why = ""
+        if r["changed_since"]:
+            why = "rerun: " + ", ".join(r["changed_since"]) + " changed since"
+        elif r["missing"] and r["state"] != "done":
+            why = "after " + ", ".join(r["missing"])
+        lines.append("| %s | %s | %s | %s | %s |" % (r["department"], r["state"], r["runs"], r["output"], why))
+    nxt = rep["next"]
+    lines.append("")
+    if nxt["step"] == "charter":
+        lines.append("Next: the charter. Write " + " and ".join(nxt["write"]) + " first.")
+    elif nxt["step"] == "finished":
+        lines.append("Next: nothing. Every department is done; write the CEO report.")
+    else:
+        by = {r["department"]: r["runs"] for r in rep["departments"]}
+        lines.append("Next wave: " + ", ".join("%s (%s)" % (d, by[d]) for d in nxt["departments"]))
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description="founder-ceo status board")
+    p.add_argument("--dir", default="founder", help="the founder folder (default ./founder)")
+    p.add_argument("--json", action="store_true", help="print JSON instead of a table")
+    a = p.parse_args(argv)
+    rep = report(a.dir)
+    sys.stdout.write(json.dumps(rep, indent=2) + "\n" if a.json else render(rep))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
