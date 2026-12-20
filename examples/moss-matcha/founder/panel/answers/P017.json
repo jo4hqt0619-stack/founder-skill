@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already have my morning drink at my place and I'm not looking to swap it for matcha. When I do look for somewhere new, it's because I want to sit and work, and a mostly-takeaway counter with six stools isn't that.",
+  "objection": "It's takeaway-first, so it doesn't solve my actual problem of needing a seat. And $6.50 is more than I pay for my usual every morning.",
+  "would_change_my_mind": "Real seating where I could stay and work for an hour, or a friend dragging me there on a Saturday.",
+  "price_too_cheap": 3.0,
+  "price_cheap": 4.5,
+  "price_expensive": 6.0,
+  "price_too_expensive": 7.5
+}

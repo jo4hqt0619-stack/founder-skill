@@ -1,0 +1,13 @@
+{
+  "id": "P015",
+  "buys": true,
+  "purchases_first_month": 2,
+  "reason_code": "price",
+  "reason": "The $4.95 opening week deal is enough to get me to try it once, maybe on a Saturday before meeting friends. After that, $6.50 for a latte with six stools and nowhere to hang out isn't something I'd do regularly, so maybe one more visit if there's a promo.",
+  "objection": "$6.50 is full price with no loyalty app or recurring deal mentioned, and I'm not paying that every week for something I can't sit down with friends to drink.",
+  "would_change_my_mind": "A loyalty app or stamp card that brings the regular price down to around $5, like a free drink every 8 or a weekday discount.",
+  "price_too_cheap": 3,
+  "price_cheap": 4.5,
+  "price_expensive": 6,
+  "price_too_expensive": 7.5
+}

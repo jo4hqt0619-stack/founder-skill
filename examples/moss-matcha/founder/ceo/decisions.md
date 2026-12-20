@@ -1,0 +1,24 @@
+# Decisions log
+
+- 2026-12-20 | charter | Sample run with the pack example inputs, panel 20, launch 2027-04-01 | by: founder | why: the founder asked for a demo run on the sample idea
+- 2026-12-20 | gate: board | Continue (3 FUND IF, no PASS) | by: CEO | why: the stop rule is two or more PASS votes; none
+- 2026-12-20 | gate: board | Runway ($14,700 after startup, about 17 days of fixed costs) and the $4.95 opening week | by: pending founder | why: spend and price are the founder's; demo continues with the charter values
+- 2026-12-20 | gate: competitors | Continue; competitor facts are unverified (web pages blocked, search summaries only) | by: CEO | why: 10 competitors mapped, $6.50 sits below the specialist median (about $7.43)
+- 2026-12-20 | gate: competitors | Check whether Matcha Haus opened at 100 King St W and which block the lease is on | by: pending founder | why: a dedicated matcha shop on the same block changes the gap
+- 2026-12-20 | gate: consumer | Continue (90% buy, bar 25%) but flag: the buys are trials at $4.95, 1.8 purchases per buyer in month 1, almost none daily; the 383/day plan assumes regulars | by: CEO | why: panel results.md; the offer must answer price-at-$6.50, no seating, trust (no reviews) and taste doubt
+- 2026-12-20 | gate: consumer | Seating: 4 of 20 named it (2 of the 2 passes). Adding seats changes the format and rent | by: pending founder | why: format is the founder's decision
+- 2026-12-20 | gate: offer | Re-test did not move the buy rate (90% -> 65%); purchases per buyer 1.8 -> 2.6; total cups flat | by: CEO | why: panel/results.json vs panel-v1/results.json; gate fails
+- 2026-12-20 | gate: offer | Keep the new pitch or go back to the first; and whether to add seating (still the top flip) | by: pending founder | why: gate failed; demo continues with the new pitch so the CFO models the card and guarantee
+- 2026-12-20 | process | Moved the first panel to founder/panel-v1/ before the re-test | by: CEO | why: panel.py init keeps old answers, so a re-test with the same seed would have reused them
+- 2026-12-20 | gate: cfo | Pass on the founder's numbers ($4.76/cup, year 1 +$93,926, payback month 8) | by: CEO | why: numbers.json; both computed checks pass
+- 2026-12-20 | gate: cfo | Cash: with the offer's costs, cash needed $43,209 > $40k budget; -20% volume or a slower ramp turns year 1 negative; the board's 3-month reserve is not met. Raise cash, cut fixed costs (labour -$2k/month -> break-even 172/day), or no lease before a pop-up proves volume | by: pending founder | why: cfo.md what-ifs; spend is the founder's
+- 2026-12-20 | gate: cfo | Is $6.50 before or after 13% HST (after: year 1 about $28,946) | by: pending founder | why: only the founder knows
+- 2026-12-20 | gate: marketing | Continue; campaign about $925 inside the $1,500 launch line; paid acquisition cannot reach break-even (about 2,150 new buyers a month), so volume must come from foot traffic nobody has counted | by: CEO | why: marketing.md
+- 2026-12-20 | gate: ops | Continue; peak about 77 cups/hour at plan, target 90/hour with 3 staff, untested | by: CEO | why: ops.md
+- 2026-12-20 | gate: ops | Oat milk at $0.38/cup may be 2-4x low (public retail suggests $1.30-1.55); equipment $4,250 likely low; order-ahead card fees higher. Not sent back to the CFO: these are the founder's cost lines and need real quotes | by: pending founder | why: a rework now would rerun marketing and ops on an estimate; the founder's quotes settle it
+- 2026-12-20 | gate: ops | No lease before a timed rush trial at about 90 cups/hour, real supplier quotes, and a foot-traffic count; health inspection sets the real launch date | by: pending founder | why: CFO, marketing and ops all recommend it
+- 2026-12-20 | gate: brand | Continue; keep Moss Matcha Bar if checks clear (fallbacks Ollo Matcha, Two Gram Matcha); promise 'Matcha, nothing added' | by: CEO | why: brand.md; no name, domain, handle or trademark could be verified here
+- 2026-12-20 | gate: brand | Keep the name; run the CIPO, domain and handle checks; nothing printed (signage) until cleared | by: pending founder | why: name and spend are the founder's
+- 2026-12-20 | gate: launch | Continue; first test is a $6.50 tasting table on King St W, Jan 18-29 2027, rush trial Jan 30, quotes by Jan 22; six pass bars set in advance; GO/REWORK/STOP on Feb 3 | by: CEO | why: launch.md; it answers the board's, CFO's, marketing's and ops' common condition
+- 2026-12-20 | gate: launch | Approve the test spend (about $3,800 before venue and permit fees) and the Feb 3 GO/STOP call; no lease without more cash | by: pending founder | why: spend and the lease are the founder's
+- 2026-12-20 | gate: plan | Close the run: verdict Profitable on the founder's numbers; CEO report written | by: CEO | why: compile.py; volume and cash unproven

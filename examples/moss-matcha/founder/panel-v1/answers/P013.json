@@ -1,0 +1,13 @@
+{
+  "id": "P013",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "trust",
+  "reason": "It's right on my way from the gym at Spadina, so I'd probably try it once, but not in opening week. I'd wait a few weeks until it has some Google reviews, so I'd miss the $4.95 price and pay $6.50 for one cup to see if it's worth it.",
+  "objection": "I'm not convinced matcha is actually healthier than my coffee, and $6.50 every day for a drink I'm not sure about from a place with no reviews yet is a lot.",
+  "would_change_my_mind": "A solid Google rating (4.5+ with a decent number of reviews) mentioning that it tastes good and isn't loaded with sugar.",
+  "price_too_cheap": 3,
+  "price_cheap": 4.5,
+  "price_expensive": 6.5,
+  "price_too_expensive": 8
+}

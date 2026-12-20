@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": true,
+  "purchases_first_month": 2,
+  "reason_code": "other",
+  "reason": "A new matcha spot on King West opening at $4.95? I'm going opening week to try it and post it. Whether I keep going at $6.50 depends on whether it actually tastes good or just looks good on camera.",
+  "objection": "I'm honestly not sure I like matcha. Half the time it tastes like grass, and at $6.50 a cup I'll just order my usual coffee.",
+  "would_change_my_mind": "If the first cup is genuinely great, not grassy, and my friends get into it too, it could become our Saturday stop and I'd go weekly.",
+  "price_too_cheap": 3.5,
+  "price_cheap": 4.95,
+  "price_expensive": 6.5,
+  "price_too_expensive": 8.5
+}

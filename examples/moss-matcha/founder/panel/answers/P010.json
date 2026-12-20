@@ -1,0 +1,13 @@
+{
+  "id": "P010",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "price",
+  "reason": "I'd take the free tasting shot since I walk right past it, and if I liked it I'd grab one cup at the $4.95 opening price, but at $6.50 it's a treat I can't make part of my weekdays and the shop isn't where I spend my Saturdays.",
+  "objection": "I honestly don't know if I like matcha, and unsweetened sounds like it could taste like grass. Even if it's good, $6.50 is double what I pay for weekday coffee.",
+  "would_change_my_mind": "If the tasting shot genuinely tasted great and the price were closer to $5, I might swap in one weekday cup a week.",
+  "price_too_cheap": 3,
+  "price_cheap": 4.5,
+  "price_expensive": 6,
+  "price_too_expensive": 7.5
+}

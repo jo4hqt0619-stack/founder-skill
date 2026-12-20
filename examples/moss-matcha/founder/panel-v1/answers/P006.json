@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": true,
+  "purchases_first_month": 3,
+  "reason_code": "need",
+  "reason": "I'm already trying to swap coffee for something cleaner, and King West is right on my way from the gym, so I'd grab one at $4.95 during opening week and maybe twice more after. At $6.50 it becomes an occasional treat, not my daily drink.",
+  "objection": "$6.50 is steep for a drink I'd want most days. That's over $30 a week, so I'd keep making matcha at home and only buy here sometimes.",
+  "would_change_my_mind": "A loyalty card or a post-gym morning price around $5 would turn it into a 3-4 times a week habit.",
+  "price_too_cheap": 3,
+  "price_cheap": 4.5,
+  "price_expensive": 6,
+  "price_too_expensive": 7.5
+}

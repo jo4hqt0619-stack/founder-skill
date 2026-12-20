@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I get the same coffee at the same place every morning, and it's closer to me than King St W. I might take the free tasting shot if I'm walking by, but I'm a coffee guy and I'm not swapping my morning drink for matcha.",
+  "objection": "I need caffeine that actually works in the morning, and I don't believe a matcha latte replaces my coffee. Paying $6.50 for a drink I'm not sure I even like is a hard sell.",
+  "would_change_my_mind": "If the tasting shot surprised me and they were right on my route so ordering ahead saved me real time over my coffee line, I'd try a cup in opening week.",
+  "price_too_cheap": 3,
+  "price_cheap": 4.5,
+  "price_expensive": 6,
+  "price_too_expensive": 7.5
+}

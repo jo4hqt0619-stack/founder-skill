@@ -1,0 +1,13 @@
+{
+  "id": "P004",
+  "buys": true,
+  "purchases_first_month": 3,
+  "reason_code": "other",
+  "reason": "A new matcha bar on my exact route is something I'll try opening week and post about; $6.50 doesn't register for me. But it's a novelty grab, not a new habit, since it doesn't solve what I actually want.",
+  "objection": "It's basically takeaway with six stools, so it's not a place I can sit and work. Once the newness wears off I'll go back to the cafe where I can actually set up my laptop.",
+  "would_change_my_mind": "Real seating with outlets and wifi where I could work for an hour would turn it from a one-off try into a weekly spot.",
+  "price_too_cheap": 3.5,
+  "price_cheap": 5,
+  "price_expensive": 8,
+  "price_too_expensive": 10.5
+}

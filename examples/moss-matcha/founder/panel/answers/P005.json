@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": true,
+  "purchases_first_month": 3,
+  "reason_code": "habit",
+  "reason": "Ceremonial grade, oat milk and unsweetened by default is exactly what I look for on a label, and the free tasting shot plus the opening-week price make trying it easy on my way from the gym. But I already have a morning routine, so I see this as an occasional treat, not a daily swap.",
+  "objection": "$6.50 every day adds up fast, and I'm not sure King St W is really on my route from Spadina, so it may not become a habit after the novelty wears off.",
+  "would_change_my_mind": "If the Moss card got closer to $5 a cup and it was right on my walk, I'd consider making it my daily coffee replacement.",
+  "price_too_cheap": 3.5,
+  "price_cheap": 4.75,
+  "price_expensive": 6.25,
+  "price_too_expensive": 7.75
+}

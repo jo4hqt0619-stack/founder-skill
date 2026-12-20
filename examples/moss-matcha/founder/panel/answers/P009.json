@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": true,
+  "purchases_first_month": 3,
+  "reason_code": "values",
+  "reason": "Unsweetened ceremonial matcha with oat milk is exactly the kind of cleaner swap I'd make for coffee, and the free tasting shot plus the opening-week $4.95 make it easy to try. But I'm only commuting two days a week, so it'd be an office-day treat, not a daily habit.",
+  "objection": "$6.50 a cup is steep for something I'd want several times a week, and I can make a decent matcha at home on my WFH days for a fraction of that.",
+  "would_change_my_mind": "If the regular price were closer to $5, or the Moss card dropped it under $5 a cup, I'd make it my default on every office day instead of an occasional treat.",
+  "price_too_cheap": 3.0,
+  "price_cheap": 4.5,
+  "price_expensive": 6.0,
+  "price_too_expensive": 7.5
+}

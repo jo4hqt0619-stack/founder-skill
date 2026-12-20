@@ -26,7 +26,7 @@ def text_files():
     for base, dirs, files in os.walk(ROOT):
         dirs[:] = [d for d in dirs if d not in (".git", "__pycache__")]
         for f in files:
-            if f.endswith((".md", ".py", ".json", ".txt")) or f in ("LICENSE", ".gitignore"):
+            if f.endswith((".md", ".py", ".json", ".txt", ".csv", ".html")) or f in ("LICENSE", ".gitignore"):
                 yield os.path.join(base, f)
 
 
@@ -85,6 +85,17 @@ class Repo(unittest.TestCase):
         for rel in ("founder-cfo/example.json", "founder-consumer/customer.example.json"):
             with open(os.path.join(SKILLS_DIR, rel), encoding="utf-8") as fh:
                 json.load(fh)
+
+    def test_example_run_is_complete_and_has_no_local_paths(self):
+        base = os.path.join(ROOT, "examples", "moss-matcha", "founder")
+        for rel in ("idea.md", "board.md", "competitors.md", "panel/results.json", "pricing.md", "offer.md",
+                    "cfo.md", "numbers.json", "marketing.md", "ops.md", "brand.md", "launch.md",
+                    "business-plan.md", "ceo/charter.md", "ceo/decisions.md", "ceo/report.md", "ceo/status.html"):
+            self.assertTrue(os.path.exists(os.path.join(base, rel)), rel)
+        for path in text_files():
+            if os.sep + "examples" + os.sep in path or path.endswith(".html"):
+                with open(path, encoding="utf-8") as fh:
+                    self.assertNotIn("/tmp/", fh.read(), os.path.relpath(path, ROOT))
 
     def test_no_em_dashes(self):
         for path in text_files():

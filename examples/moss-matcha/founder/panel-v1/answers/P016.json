@@ -1,0 +1,13 @@
+{
+  "id": "P016",
+  "buys": true,
+  "purchases_first_month": 2,
+  "reason_code": "habit",
+  "reason": "I'd probably grab one at $4.95 during opening week since it's right on my walk, just to see what it's like. But my morning order is locked in at my coffee place, and $6.50 for a latte doesn't push me to switch.",
+  "objection": "My coffee place is closer and I already know what I'm getting. $6.50 is more than I pay now, and I'm not really a matcha person every day.",
+  "would_change_my_mind": "If a coworker kept raving about it or it worked out cheaper than my usual coffee, I might make it a regular afternoon thing.",
+  "price_too_cheap": 3,
+  "price_cheap": 4.5,
+  "price_expensive": 6,
+  "price_too_expensive": 7.5
+}

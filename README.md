@@ -157,6 +157,9 @@ it as a page, `founder/ceo/status.html`, after every wave: progress, the org cha
 with each department's state, the waves, the decisions waiting for you and the log.
 Open it in a browser and watch the company work.
 
+A whole run, every file it wrote, is in `examples/moss-matcha/`: start with
+`founder/ceo/status.html` and `founder/ceo/report.md`.
+
 You can also run any one on its own. `/founder-consumer --quick` on an idea you
 are only thinking about is a good way to find out if you should.
 
@@ -241,6 +244,7 @@ skills/founder-launch/       SKILL.md
 skills/founder-plan/         SKILL.md, compile.py
 skills/founder-ceo/          SKILL.md, org.py
 skills/founder-ideas/        SKILL.md, ideas.py
+examples/moss-matcha/        a full founder-ceo run on the example café
 tests/                       the tests for every tool
 ```
 

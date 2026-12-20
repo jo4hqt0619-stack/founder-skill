@@ -1,0 +1,13 @@
+{
+  "id": "P003",
+  "buys": true,
+  "purchases_first_month": 2,
+  "reason_code": "price",
+  "reason": "The $4.95 opening week deal is exactly the kind of thing I'd grab once to try it. After that, $6.50 for a takeaway latte with nowhere to sit is a hard sell, so I'd probably go back maybe once more if they had a promo.",
+  "objection": "Six stools and mostly takeaway means I can't sit and work or hang out with friends there, and $6.50 with no loyalty program feels steep.",
+  "would_change_my_mind": "A loyalty app or a punch card that brings the regular price down to around $5, so it can sit in my regular rotation.",
+  "price_too_cheap": 3,
+  "price_cheap": 4.5,
+  "price_expensive": 6,
+  "price_too_expensive": 7.5
+}

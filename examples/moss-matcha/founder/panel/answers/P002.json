@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I already have a coffee place I like, and it's closer to my route from the gym. A brand-new spot with zero Google reviews isn't somewhere I switch to on a weekday morning.",
+  "objection": "No reviews or ratings yet, so I have no idea if it's actually good, and $6.50 for an unsweetened matcha is more than my usual coffee.",
+  "would_change_my_mind": "Seeing it hold a 4.5+ Google rating with a few hundred reviews after a couple of months, so I know it's worth the detour.",
+  "price_too_cheap": 3.0,
+  "price_cheap": 4.5,
+  "price_expensive": 6.0,
+  "price_too_expensive": 7.5
+}

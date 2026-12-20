@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": true,
+  "purchases_first_month": 2,
+  "reason_code": "price",
+  "reason": "I'd try it during opening week at $4.95 and maybe grab one on a Saturday with friends, but at $6.50 it's a once-in-a-while treat, not a habit. Weekdays I'm sticking with cheap coffee.",
+  "objection": "$6.50 is steep for a drink, and with only six stools it's not really a place to sit and hang out with friends on a Saturday.",
+  "would_change_my_mind": "A regular price closer to $5.50, or a loyalty deal that brings it down.",
+  "price_too_cheap": 3.5,
+  "price_cheap": 4.75,
+  "price_expensive": 6.0,
+  "price_too_expensive": 7.5
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P017",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "I already have my morning spot and my usual drink, and when I go somewhere new it's because I need a place to sit and work. Six stools and mostly takeaway doesn't give me that, so there's no real reason to switch.",
+  "objection": "It's a grab-and-go counter, and I'd be paying $6.50 for a drink I'd carry somewhere else to drink anyway. My current place already does that for me.",
+  "would_change_my_mind": "Real seating with tables and wifi where I could sit and work for an hour or two, or the shop being right on my daily route so the opening-week price got me to try it.",
+  "price_too_cheap": 3.0,
+  "price_cheap": 4.5,
+  "price_expensive": 6.25,
+  "price_too_expensive": 7.5
+}

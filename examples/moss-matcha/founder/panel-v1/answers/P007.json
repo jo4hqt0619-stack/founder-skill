@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "habit",
+  "reason": "I'd probably grab one during opening week for $4.95 since it's right on my walk, just to see what it's like. But my mornings are my café, and $6.50 for a matcha isn't pulling me away from a place where they already know my order.",
+  "objection": "My coffee place is closer and it's part of my routine. Matcha is a novelty for me, not a daily thing.",
+  "would_change_my_mind": "If the matcha were noticeably better than anything I've had and they remembered me fast, it could become my afternoon drink, not my morning one.",
+  "price_too_cheap": 3.5,
+  "price_cheap": 5,
+  "price_expensive": 7,
+  "price_too_expensive": 8.5
+}

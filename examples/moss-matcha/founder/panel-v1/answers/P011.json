@@ -1,0 +1,13 @@
+{
+  "id": "P011",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "need",
+  "reason": "I already have my morning spot after the gym, and what I actually want is a place to sit down with my laptop. Six stools and mostly takeaway doesn't give me that, so I'd just walk past.",
+  "objection": "It's a grab-and-go counter, and I'm looking for somewhere to sit and work. I'm not swapping my daily drink for a matcha I can't sit down with.",
+  "would_change_my_mind": "Real seating with tables and outlets where I could work for an hour or so.",
+  "price_too_cheap": 3.5,
+  "price_cheap": 4.95,
+  "price_expensive": 6.75,
+  "price_too_expensive": 8.5
+}
