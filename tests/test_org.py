@@ -104,6 +104,26 @@ class Org(unittest.TestCase):
         s = self.states()
         self.assertEqual((s["pricing"], s["offer"]), ("redo", "stale"))
 
+    def test_status_page(self):
+        self.write("ceo/charter.md")
+        self.write("idea.md")
+        with open(os.path.join(self.d, "idea.md"), "w") as fh:
+            fh.write("# Moss <Matcha>\n")
+        self.write("board.md")
+        with open(os.path.join(self.d, "ceo", "decisions.md"), "w") as fh:
+            fh.write("# Decisions log\n\n"
+                     "- 2026-12-20 | gate: board | Continue | by: CEO | why: no PASS\n"
+                     "- 2026-12-20 | gate: cfo | Raise cash or cut costs | by: pending founder | why: cash < need\n")
+        page = org.render_html(org.report(self.d), refresh=30, running=["competitors"])
+        self.assertIn("Moss &lt;Matcha&gt;", page)  # escaped
+        self.assertIn('content="30"', page)
+        self.assertIn("1 <small>of 11 departments done", page)
+        self.assertIn("Running: competitors", page)
+        self.assertIn("Raise cash or cut costs", page.split("Waiting for the founder")[1].split("Decisions made")[0])
+        self.assertIn("no PASS", page.split("Decisions made")[1])
+        self.assertIn('href="../board.md"', page)
+        self.assertEqual([d["by"] for d in org.decisions(self.d)], ["CEO", "pending founder"])
+
     def test_render_and_json(self):
         self.write("ceo/charter.md")
         self.write("idea.md")

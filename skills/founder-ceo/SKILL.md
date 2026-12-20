@@ -30,7 +30,11 @@ Tool in this folder:
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/org.py" --dir founder          # the status board and the next wave
 python3 "${CLAUDE_SKILL_DIR}/org.py" --dir founder --json   # the same, for you to read
+python3 "${CLAUDE_SKILL_DIR}/org.py" --dir founder --html founder/ceo/status.html --running <depts>
 ```
+
+`--html` writes the status page the founder watches: progress, the org chart with
+each department's state, the waves, the decisions waiting for them and the log.
 
 If `${CLAUDE_SKILL_DIR}` is not expanded, use the base directory Claude Code printed
 for this skill. The departments' folders sit next to this one: `../founder-cfo/`
@@ -196,6 +200,12 @@ line each:
 
 Between waves, tell the founder one line: what finished and what runs next.
 
+**Keep the status page current.** When you start a wave, write it with `--running`
+naming that wave's departments; after each gate, write it again without. Write the
+decisions log first, so the page shows the gate's decisions. On the first write,
+tell the founder where the page is (`founder/ceo/status.html`); `--refresh 30` makes
+an open browser tab reload by itself.
+
 ## Step 5: the close
 
 1. Run founder-plan (yourself). The verdict comes from its `compile.py`, never from
@@ -234,6 +244,7 @@ Then give the founder the verdict in one line and point them to
 
 ## Output
 
-`founder/ceo/charter.md`, `founder/ceo/decisions.md`, `founder/ceo/report.md`, and
+`founder/ceo/charter.md`, `founder/ceo/decisions.md`, `founder/ceo/status.html`,
+`founder/ceo/report.md`, and
 through the departments everything in `founder/`, ending with
 `founder/business-plan.md`.

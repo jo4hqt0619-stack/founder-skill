@@ -152,7 +152,10 @@ no idea.
 ```
 
 `org.py` is its status board: which departments are done, which need redoing
-because something they read changed, and what can run next.
+because something they read changed, and what can run next. The CEO also writes
+it as a page, `founder/ceo/status.html`, after every wave: progress, the org chart
+with each department's state, the waves, the decisions waiting for you and the log.
+Open it in a browser and watch the company work.
 
 You can also run any one on its own. `/founder-consumer --quick` on an idea you
 are only thinking about is a good way to find out if you should.
@@ -167,6 +170,7 @@ python3 skills/founder-consumer/panel.py init --customer founder/customer.json -
 python3 skills/founder-pricing/van_westendorp.py founder/panel/answers --price 6.50       # the acceptable price range
 python3 skills/founder-plan/compile.py --dir founder                                     # the plan and its verdict
 python3 skills/founder-ceo/org.py --dir founder                                          # the status board, next wave
+python3 skills/founder-ceo/org.py --dir founder --html founder/ceo/status.html --refresh 30  # the same as a page
 python3 skills/founder-ideas/ideas.py rank --budget 40000 --out founder/ideas/shortlist.md  # rank new-business ideas
 ```
 
