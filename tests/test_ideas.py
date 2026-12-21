@@ -75,6 +75,22 @@ class Ideas(unittest.TestCase):
         self.assertIn("## Out (broke a limit)", text)
         self.assertIn("Evidence: none yet (an assumption to test)", text)
 
+    def test_currency(self):
+        self.assertEqual(ideas.money(500000, "\u5186"), "500,000\u5186")
+        self.assertEqual(ideas.money(500000, "\u00a5"), "\u00a5500,000")
+        self.assertEqual(ideas.money(40000), "$40,000")
+        kept, out = ideas.rank([idea("I01", startup=800000)], budget=500000, cur="\u5186")
+        self.assertEqual(out[0]["out"], ["startup about 800,000\u5186, budget 500,000\u5186"])
+
+    def test_japanese_shortlist(self):
+        kept, out = ideas.rank([idea("I01"), idea("I02", startup=900000), idea("I03", pay=1)],
+                               budget=500000, max_days=30, cur="\u5186", lang="ja")
+        text = ideas.render(kept, out, 3, 500000, 30, "\u5186", "ja")
+        for part in ("# アイデア候補リスト", "3案を審査し、条件内に残ったのは1案（予算 500,000円、最初のテストは30日以内）",
+                     "初期費用 約900,000円（予算 500,000円）", "支払い意欲が1点", "見つけた視点: 不満の声",
+                     "まだなし（検証すべき仮説）", "## 除外（条件を外れた案）"):
+            self.assertIn(part, text)
+
     def test_missing_file_is_an_error_not_a_crash(self):
         self.assertEqual(ideas.main(["check", "--file", os.path.join(self.d, "nope.json")]), 1)
 

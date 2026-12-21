@@ -9,6 +9,7 @@ scores; it never scores an idea itself.
     python3 ideas.py check  [--file founder/ideas/ideas.json]
     python3 ideas.py rank   [--file ...] [--budget 40000] [--max-days 30] [--top 3] [--out founder/ideas/shortlist.md]
     python3 ideas.py rank   --json
+    python3 ideas.py rank   --budget 500000 --currency \u5186 --lang ja   # in Japanese, amounts as 500,000\u5186
 
 Each idea:
 
@@ -103,25 +104,74 @@ def total(idea):
     return round(100.0 * sum(WEIGHTS[s] * idea["scores"][s] for s in SCORES) / top, 1)
 
 
-def out_reasons(idea, budget=None, max_days=None):
+def money(n, cur="$"):
+    """$40,000 or ¥500,000; a trailing currency word (円) goes after the number."""
+    n = format(n, ",")
+    return n + cur if cur and not cur.isascii() and cur not in "\u00a5\u20ac\u00a3" else cur + n
+
+
+T = {
+    "en": {
+        "over": "startup about %s, budget %s", "slow": "%s days to a first test, limit %s", "one": "%s scored 1",
+        "budget": "budget %s", "days": "first test within %s days",
+        "title": "# Idea shortlist",
+        "intro": ("%d ideas screened, %d inside the limits%s. Scores are the screener's judgement out of 5; "
+                  "the total is weighted (pain and pay x3, reach, fit and edge x2) out of 100."),
+        "h_short": "## The shortlist", "none": "Nothing passed the limits. Widen the search or revisit the limits with the founder.",
+        "customer": "- Customer: %s", "money": "- How it makes money: %s",
+        "startup": "- Startup, estimated: %s. First real test in about %s days.",
+        "scores": "- Scores: pain %d, pay %d, reach %d, fit %d, edge %d", "kill": "- What would kill it: %s",
+        "lens": "- Found through: the %s lens", "evidence": "- Evidence: ", "noev": "none yet (an assumption to test)",
+        "h_all": "## Every idea",
+        "cols": "| rank | id | idea | total | pain | pay | reach | fit | edge | startup | days |",
+        "h_out": "## Out (broke a limit)",
+        "end": "Ideas are hypotheses, not findings. The founder picks one; founder-board tests it next.",
+        "score": {s: s for s in SCORES}, "sep": "; ", "lab": " (", "rab": ")",
+    },
+    "ja": {
+        "over": "初期費用 約%s（予算 %s）", "slow": "最初のテストまで%s日（上限 %s日）", "one": "%sが1点",
+        "budget": "予算 %s", "days": "最初のテストは%s日以内",
+        "title": "# アイデア候補リスト",
+        "intro": ("%d案を審査し、条件内に残ったのは%d案%s。点数は審査担当による5点満点の判断。"
+                  "合計は重み付き（切実さと支払い意欲×3、届けやすさ・適性・優位性×2）の100点満点。"),
+        "h_short": "## 候補", "none": "条件を満たす案がありません。探す範囲を広げるか、条件を創業者と見直してください。",
+        "customer": "- 誰が買うか: %s", "money": "- 稼ぎ方: %s",
+        "startup": "- 初期費用（見積もり）: %s。最初の実地テストまで約%s日。",
+        "scores": "- 点数: 切実さ %d、支払い意欲 %d、届けやすさ %d、適性 %d、優位性 %d",
+        "kill": "- 一番の失敗要因: %s", "lens": "- 見つけた視点: %s", "evidence": "- 根拠: ",
+        "noev": "まだなし（検証すべき仮説）",
+        "h_all": "## 全アイデア",
+        "cols": "| 順位 | id | アイデア | 合計 | 切実さ | 支払い | 届け | 適性 | 優位性 | 初期費用 | 日数 |",
+        "h_out": "## 除外（条件を外れた案）",
+        "end": "アイデアは仮説であって事実ではありません。創業者が1つ選び、次に取締役会（founder-board）が検証します。",
+        "score": {"pain": "切実さ", "pay": "支払い意欲", "reach": "届けやすさ", "fit": "適性", "edge": "優位性"},
+        "sep": "、", "lab": "（", "rab": "）",
+    },
+}
+LENS_JA = {"problems": "不満の声", "edge": "自分の強み", "adjacent": "隣接事業", "shifts": "変化",
+           "proven-elsewhere": "他地域の成功例"}
+
+
+def out_reasons(idea, budget=None, max_days=None, cur="$", lang="en"):
+    t = T["ja" if lang == "ja" else "en"]
     why = []
     if budget is not None and idea["startup_estimate"] > budget:
-        why.append("startup about $%s, budget $%s" % (format(idea["startup_estimate"], ","), format(budget, ",")))
+        why.append(t["over"] % (money(idea["startup_estimate"], cur), money(budget, cur)))
     if max_days is not None and idea["days_to_first_test"] > max_days:
-        why.append("%s days to a first test, limit %s" % (idea["days_to_first_test"], max_days))
+        why.append(t["slow"] % (idea["days_to_first_test"], max_days))
     for s in ("pain", "pay"):
         if idea["scores"][s] == 1:
-            why.append("%s scored 1" % s)
+            why.append(t["one"] % t["score"][s])
     return why
 
 
-def rank(ideas, budget=None, max_days=None):
+def rank(ideas, budget=None, max_days=None, cur="$", lang="en"):
     bad = problems(ideas)
     if bad:
         raise IdeaError("fix the idea list first:\n  " + "\n  ".join(bad))
     kept, dropped = [], []
     for idea in ideas:
-        row = dict(idea, total=total(idea), out=out_reasons(idea, budget, max_days))
+        row = dict(idea, total=total(idea), out=out_reasons(idea, budget, max_days, cur, lang))
         (dropped if row["out"] else kept).append(row)
     # higher score first; ties go to the cheaper, faster test
     kept.sort(key=lambda r: (-r["total"], r["days_to_first_test"], r["startup_estimate"], r["id"]))
@@ -129,20 +179,18 @@ def rank(ideas, budget=None, max_days=None):
     return kept, dropped
 
 
-def render(kept, dropped, top=3, budget=None, max_days=None):
+def render(kept, dropped, top=3, budget=None, max_days=None, cur="$", lang="en"):
+    ja = lang == "ja"
+    t = T["ja" if ja else "en"]
     lim = []
     if budget is not None:
-        lim.append("budget $%s" % format(budget, ","))
+        lim.append(t["budget"] % money(budget, cur))
     if max_days is not None:
-        lim.append("first test within %s days" % max_days)
-    lines = ["# Idea shortlist", "",
-             "%d ideas screened, %d inside the limits%s. Scores are the screener's judgement out of 5; "
-             "the total is weighted (pain and pay x3, reach, fit and edge x2) out of 100." % (
-                 len(kept) + len(dropped), len(kept), (" (" + ", ".join(lim) + ")") if lim else ""), ""]
-    lines.append("## The shortlist")
-    lines.append("")
+        lim.append(t["days"] % max_days)
+    limits = (t["lab"] + t["sep"].join(lim) + t["rab"]) if lim else ""
+    lines = [t["title"], "", t["intro"] % (len(kept) + len(dropped), len(kept), limits), "", t["h_short"], ""]
     if not kept:
-        lines.append("Nothing passed the limits. Widen the search or revisit the limits with the founder.")
+        lines.append(t["none"])
     for i, r in enumerate(kept[:top], 1):
         sc = r["scores"]
         lines += [
@@ -150,33 +198,31 @@ def render(kept, dropped, top=3, budget=None, max_days=None):
             "",
             r["one_liner"],
             "",
-            "- Customer: %s" % r["customer"],
-            "- How it makes money: %s" % r["money"],
-            "- Startup, estimated: $%s. First real test in about %s days." % (
-                format(r["startup_estimate"], ","), r["days_to_first_test"]),
-            "- Scores: pain %d, pay %d, reach %d, fit %d, edge %d" % tuple(sc[s] for s in SCORES),
-            "- What would kill it: %s" % r["kill"],
-            "- Found through: the %s lens" % r["lens"],
+            t["customer"] % r["customer"],
+            t["money"] % r["money"],
+            t["startup"] % (money(r["startup_estimate"], cur), r["days_to_first_test"]),
+            t["scores"] % tuple(sc[s] for s in SCORES),
+            t["kill"] % r["kill"],
+            t["lens"] % (LENS_JA.get(r["lens"], r["lens"]) if ja else r["lens"]),
         ]
         why = r.get("why") or {}
         for s in SCORES:
             if why.get(s):
-                lines.append("  - %s: %s" % (s, why[s]))
+                lines.append("  - %s: %s" % (t["score"][s], why[s]))
         ev = r.get("evidence") or []
-        lines.append("- Evidence: " + (" ".join(ev) if ev else "none yet (an assumption to test)"))
+        lines.append(t["evidence"] + (" ".join(ev) if ev else t["noev"]))
         lines.append("")
-    lines += ["## Every idea", "", "| rank | id | idea | total | pain | pay | reach | fit | edge | startup | days |",
-              "| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    lines += [t["h_all"], "", t["cols"], "| ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for i, r in enumerate(kept, 1):
         sc = r["scores"]
-        lines.append("| %d | %s | %s | %s | %s | $%s | %s |" % (
+        lines.append("| %d | %s | %s | %s | %s | %s | %s |" % (
             i, r["id"], r["name"], r["total"], " | ".join(str(sc[s]) for s in SCORES),
-            format(r["startup_estimate"], ","), r["days_to_first_test"]))
+            money(r["startup_estimate"], cur), r["days_to_first_test"]))
     if dropped:
-        lines += ["", "## Out (broke a limit)", ""]
+        lines += ["", t["h_out"], ""]
         for r in dropped:
-            lines.append("- %s %s (%s): %s" % (r["id"], r["name"], r["total"], "; ".join(r["out"])))
-    lines += ["", "Ideas are hypotheses, not findings. The founder picks one; founder-board tests it next."]
+            lines.append("- %s %s (%s): %s" % (r["id"], r["name"], r["total"], t["sep"].join(r["out"])))
+    lines += ["", t["end"]]
     return "\n".join(lines) + "\n"
 
 
@@ -192,6 +238,8 @@ def main(argv=None):
             s.add_argument("--top", type=int, default=3)
             s.add_argument("--out")
             s.add_argument("--json", action="store_true")
+            s.add_argument("--lang", default="en", choices=["en", "ja"])
+            s.add_argument("--currency", default="$", help="$ (default), \u00a5, \u20ac, \u00a3 or a word such as \u5186")
     a = p.parse_args(argv)
     try:
         ideas = load(a.file)
@@ -203,11 +251,11 @@ def main(argv=None):
             sys.stdout.write("%d ideas, all complete\n" % len(ideas))
             return 0
         budget = int(a.budget) if a.budget is not None and a.budget == int(a.budget) else a.budget
-        kept, dropped = rank(ideas, budget, a.max_days)
+        kept, dropped = rank(ideas, budget, a.max_days, a.currency, a.lang)
         if a.json:
             sys.stdout.write(json.dumps({"kept": kept, "out": dropped}, indent=2) + "\n")
             return 0
-        text = render(kept, dropped, a.top, budget, a.max_days)
+        text = render(kept, dropped, a.top, budget, a.max_days, a.currency, a.lang)
         if a.out:
             with open(a.out, "w", encoding="utf-8") as fh:
                 fh.write(text)
