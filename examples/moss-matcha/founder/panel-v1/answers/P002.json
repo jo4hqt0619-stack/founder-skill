@@ -1,0 +1,13 @@
+{
+  "id": "P002",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "trust",
+  "reason": "I'd maybe try it once during opening week at $4.95 if I'm walking past on King W, but I'm not changing my routine for a place with zero Google reviews. My coffee place is closer and I know it's good.",
+  "objection": "It's brand new with no reviews, and 'ceremonial-grade' is something anyone can write on a sign. At $6.50 I'd want proof it's actually better than the matcha latte my coffee shop already makes.",
+  "would_change_my_mind": "Seeing it sitting at 4.5+ stars on Google with a few hundred reviews saying the matcha is genuinely better than chain stuff.",
+  "price_too_cheap": 3.5,
+  "price_cheap": 4.75,
+  "price_expensive": 6.5,
+  "price_too_expensive": 8
+}

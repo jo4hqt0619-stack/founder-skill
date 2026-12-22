@@ -8,6 +8,9 @@ signup, no API key, nothing to connect.
 `skills/founder-offer` `skills/founder-competitors` `skills/founder-brand`
 `skills/founder-ops` `skills/founder-plan`
 
+Plus `skills/founder-ceo`, which runs all eleven as one company, and
+`skills/founder-ideas`, which finds the business when you don't have one yet.
+
 One of them is your board of directors, trained on the frameworks of Alex
 Hormozi, Peter Thiel and Steve Jobs. One is your marketing director. One is your
 CFO and finds your real profit margins. And one is the consumer panel: it spins
@@ -105,18 +108,76 @@ input is in the example files in this repo, so you can run the tools on it.)
    computed, not written: Profitable only if every unit earns money, year 1 makes
    a profit, break-even fits capacity and enough of the panel buys.
 
+### Or let the CEO run it
+
+**`/founder-ceo`** runs the whole pack as one company. It asks everything the
+departments will need in one go and writes it to `founder/ceo/charter.md`, then
+sends the work out in waves: independent departments run in parallel as
+sub-agents (marketing and ops together, competitors beside the board), the ones
+that start their own sub-agents (board, consumer panel, offer) it runs itself.
+After each wave it checks the work at a gate (did the board pass it, is the price
+inside the range, does each unit make money), sends work back once when the
+numbers say so, and stops to ask you before any decision that is yours: the idea,
+the price, the spend, a pivot. Every decision goes in `founder/ceo/decisions.md`;
+it ends with the business plan and `founder/ceo/report.md`.
+
+```
+/founder-ceo --quick a matcha cafe in Toronto, $6.50 iced lattes
+/founder-ceo --status
+```
+
+```
+                         Founder  (owns every business decision)
+                            |
+                           CEO   (process, gates, decisions log)
+                            |
+  +---------+-----------+---+------+-----------+-----------+
+  Strategy  Research    Customer   Finance     Go to market  Close
+  board     competitors consumer   pricing     marketing     plan
+                                   offer       brand
+                                   cfo         ops, launch
+```
+
+No idea yet? **`/founder-ideas`** is the new-business department. Five idea
+scouts run in parallel, each a sub-agent on one lens (problems people complain
+about, your own edge, businesses next to one you run, what is changing, models
+proven elsewhere). One screener scores every idea on the same rubric (pain, will
+they pay, can you reach them, fit, edge), `ideas.py` drops what breaks your budget
+or can't be tested within a month and ranks the rest, and you pick. The pick
+becomes `founder/idea.md` for the board. `/founder-ceo` runs it first when there is
+no idea.
+
+```
+/founder-ideas --budget 40000 a nurse in Osaka, weekends only, no inventory
+```
+
+`org.py` is its status board: which departments are done, which need redoing
+because something they read changed, and what can run next. The CEO also writes
+it as a page, `founder/ceo/status.html`, after every wave: progress, the org chart
+with each department's state, the waves, the decisions waiting for you and the log.
+It is drawn as diagrams: the org chart as a tree, the flow of work through the
+waves with a badge where a decision waits for you, open decisions as cards, the log
+as a timeline. `--lang ja` draws it in Japanese. Open it in a browser and watch the
+company work.
+
+A whole run, every file it wrote, is in `examples/moss-matcha/`: start with
+`founder/ceo/status.html` and `founder/ceo/report.md`.
+
 You can also run any one on its own. `/founder-consumer --quick` on an idea you
 are only thinking about is a good way to find out if you should.
 
 ## The tools
 
-Four of them, all standard-library Python. None touch the network.
+Six of them, all standard-library Python. None touch the network.
 
 ```bash
 python3 skills/founder-cfo/unit_economics.py founder/numbers.json --out founder/cfo.md   # margins, break-even, year 1
 python3 skills/founder-consumer/panel.py init --customer founder/customer.json --pitch founder/pitch.md
 python3 skills/founder-pricing/van_westendorp.py founder/panel/answers --price 6.50       # the acceptable price range
 python3 skills/founder-plan/compile.py --dir founder                                     # the plan and its verdict
+python3 skills/founder-ceo/org.py --dir founder                                          # the status board, next wave
+python3 skills/founder-ceo/org.py --dir founder --html founder/ceo/status.html --refresh 30  # the same as a page (--lang ja)
+python3 skills/founder-ideas/ideas.py rank --budget 40000 --out founder/ideas/shortlist.md  # rank new-business ideas
 ```
 
 **`unit_economics.py`** reads one JSON (example: `skills/founder-cfo/example.json`)
@@ -133,6 +194,13 @@ CSV from a real survey) and finds the points of marginal cheapness and
 expensiveness, the optimal and the indifference price.
 
 **`compile.py`** assembles the plan and computes the verdict.
+
+**`org.py`** reads `founder/` and shows each department as done, redo, ready,
+stale or waiting, and the next wave that can run. It never runs anything.
+
+**`ideas.py`** checks the idea list, drops ideas over budget, too slow to test or
+scored 1 on pain or pay, and ranks the rest on a weighted score. It never scores
+an idea itself.
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -177,6 +245,9 @@ skills/founder-brand/        SKILL.md
 skills/founder-ops/          SKILL.md
 skills/founder-launch/       SKILL.md
 skills/founder-plan/         SKILL.md, compile.py
+skills/founder-ceo/          SKILL.md, org.py
+skills/founder-ideas/        SKILL.md, ideas.py
+examples/moss-matcha/        a full founder-ceo run on the example café
 tests/                       the tests for every tool
 ```
 

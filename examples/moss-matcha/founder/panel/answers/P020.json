@@ -1,0 +1,13 @@
+{
+  "id": "P020",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I get the same coffee at the same place every morning, and it's closer than King St W would be. I'm not drinking matcha now, so I'd have to change my route and my drink for something I don't know I'll like.",
+  "objection": "I don't need a second drink habit. Six fifty for matcha means I'd be swapping out my coffee, not adding to it, and my coffee place is right there.",
+  "would_change_my_mind": "If it were literally on my walk to work, I'd grab the free tasting shot on a slow morning, but that's a maybe-one-cup trial, not a switch.",
+  "price_too_cheap": 3,
+  "price_cheap": 4.5,
+  "price_expensive": 6.5,
+  "price_too_expensive": 8
+}

@@ -1,0 +1,222 @@
+[
+ {
+  "id": "P001",
+  "name": "Omar",
+  "age": 24,
+  "segment": "High earner",
+  "income": 179000,
+  "behaviour": "Health-first",
+  "behaviour_how": "Reads labels, swaps coffee for anything that feels cleaner.",
+  "objection": "I need somewhere to sit and work",
+  "habit": "you work from home three days a week"
+ },
+ {
+  "id": "P002",
+  "name": "Raj",
+  "age": 28,
+  "segment": "Mid-career professional",
+  "income": 103000,
+  "behaviour": "Reads every review",
+  "behaviour_how": "Checks Google ratings before trying anywhere new.",
+  "objection": "My coffee place is closer",
+  "habit": "you go to a gym near Spadina before work"
+ },
+ {
+  "id": "P003",
+  "name": "Emil",
+  "age": 32,
+  "segment": "Mid-career professional",
+  "income": 109000,
+  "behaviour": "Deal hunter",
+  "behaviour_how": "Waits for an offer, uses loyalty apps.",
+  "objection": "I need somewhere to sit and work",
+  "habit": "you meet friends for coffee on Saturdays"
+ },
+ {
+  "id": "P004",
+  "name": "Owen",
+  "age": 26,
+  "segment": "High earner",
+  "income": 191000,
+  "behaviour": "Trend chaser",
+  "behaviour_how": "Tries whatever is new and posts about it.",
+  "objection": "I need somewhere to sit and work",
+  "habit": "you walk past King St W on the way to the office"
+ },
+ {
+  "id": "P005",
+  "name": "Sana",
+  "age": 31,
+  "segment": "Early-career professional",
+  "income": 80000,
+  "behaviour": "Health-first",
+  "behaviour_how": "Reads labels, swaps coffee for anything that feels cleaner.",
+  "objection": "I'd try it once, not daily",
+  "habit": "you go to a gym near Spadina before work"
+ },
+ {
+  "id": "P006",
+  "name": "Maya",
+  "age": 30,
+  "segment": "Early-career professional",
+  "income": 57000,
+  "behaviour": "Health-first",
+  "behaviour_how": "Reads labels, swaps coffee for anything that feels cleaner.",
+  "objection": "$6.50 is steep for a drink",
+  "habit": "you go to a gym near Spadina before work"
+ },
+ {
+  "id": "P007",
+  "name": "Selin",
+  "age": 34,
+  "segment": "High earner",
+  "income": 174000,
+  "behaviour": "Loyal to their café",
+  "behaviour_how": "Has a favourite spot and the staff know their order.",
+  "objection": "My coffee place is closer",
+  "habit": "you walk past King St W on the way to the office"
+ },
+ {
+  "id": "P008",
+  "name": "Ruby",
+  "age": 27,
+  "segment": "Early-career professional",
+  "income": 59000,
+  "behaviour": "Weekend treat",
+  "behaviour_how": "Cheap coffee on weekdays, something nicer on Saturday.",
+  "objection": "$6.50 is steep for a drink",
+  "habit": "you meet friends for coffee on Saturdays"
+ },
+ {
+  "id": "P009",
+  "name": "Nora",
+  "age": 33,
+  "segment": "Mid-career professional",
+  "income": 88000,
+  "behaviour": "Health-first",
+  "behaviour_how": "Reads labels, swaps coffee for anything that feels cleaner.",
+  "objection": "$6.50 is steep for a drink",
+  "habit": "you work from home three days a week"
+ },
+ {
+  "id": "P010",
+  "name": "Fatima",
+  "age": 32,
+  "segment": "Early-career professional",
+  "income": 43000,
+  "behaviour": "Weekend treat",
+  "behaviour_how": "Cheap coffee on weekdays, something nicer on Saturday.",
+  "objection": "Does matcha actually taste good?",
+  "habit": "you walk past King St W on the way to the office"
+ },
+ {
+  "id": "P011",
+  "name": "Tariq",
+  "age": 25,
+  "segment": "Mid-career professional",
+  "income": 142000,
+  "behaviour": "Daily regular",
+  "behaviour_how": "Buys the same drink at the same place most mornings.",
+  "objection": "I need somewhere to sit and work",
+  "habit": "you go to a gym near Spadina before work"
+ },
+ {
+  "id": "P012",
+  "name": "Felix",
+  "age": 26,
+  "segment": "Early-career professional",
+  "income": 68000,
+  "behaviour": "Trend chaser",
+  "behaviour_how": "Tries whatever is new and posts about it.",
+  "objection": "Does matcha actually taste good?",
+  "habit": "you meet friends for coffee on Saturdays"
+ },
+ {
+  "id": "P013",
+  "name": "Zoe",
+  "age": 31,
+  "segment": "Mid-career professional",
+  "income": 93000,
+  "behaviour": "Reads every review",
+  "behaviour_how": "Checks Google ratings before trying anywhere new.",
+  "objection": "Is it really healthier than coffee?",
+  "habit": "you go to a gym near Spadina before work"
+ },
+ {
+  "id": "P014",
+  "name": "Dev",
+  "age": 31,
+  "segment": "Early-career professional",
+  "income": 61000,
+  "behaviour": "Trend chaser",
+  "behaviour_how": "Tries whatever is new and posts about it.",
+  "objection": "$6.50 is steep for a drink",
+  "habit": "you work from home three days a week"
+ },
+ {
+  "id": "P015",
+  "name": "Yusuf",
+  "age": 25,
+  "segment": "Mid-career professional",
+  "income": 134000,
+  "behaviour": "Deal hunter",
+  "behaviour_how": "Waits for an offer, uses loyalty apps.",
+  "objection": "I'd try it once, not daily",
+  "habit": "you meet friends for coffee on Saturdays"
+ },
+ {
+  "id": "P016",
+  "name": "Theo",
+  "age": 31,
+  "segment": "Early-career professional",
+  "income": 77000,
+  "behaviour": "Daily regular",
+  "behaviour_how": "Buys the same drink at the same place most mornings.",
+  "objection": "My coffee place is closer",
+  "habit": "you walk past King St W on the way to the office"
+ },
+ {
+  "id": "P017",
+  "name": "Alma",
+  "age": 27,
+  "segment": "Early-career professional",
+  "income": 83000,
+  "behaviour": "Daily regular",
+  "behaviour_how": "Buys the same drink at the same place most mornings.",
+  "objection": "I need somewhere to sit and work",
+  "habit": "you meet friends for coffee on Saturdays"
+ },
+ {
+  "id": "P018",
+  "name": "Freya",
+  "age": 26,
+  "segment": "Mid-career professional",
+  "income": 130000,
+  "behaviour": "Weekend treat",
+  "behaviour_how": "Cheap coffee on weekdays, something nicer on Saturday.",
+  "objection": "$6.50 is steep for a drink",
+  "habit": "you meet friends for coffee on Saturdays"
+ },
+ {
+  "id": "P019",
+  "name": "Harper",
+  "age": 34,
+  "segment": "Early-career professional",
+  "income": 79000,
+  "behaviour": "Loyal to their café",
+  "behaviour_how": "Has a favourite spot and the staff know their order.",
+  "objection": "I'd try it once, not daily",
+  "habit": "you meet friends for coffee on Saturdays"
+ },
+ {
+  "id": "P020",
+  "name": "Emma",
+  "age": 32,
+  "segment": "Mid-career professional",
+  "income": 109000,
+  "behaviour": "Daily regular",
+  "behaviour_how": "Buys the same drink at the same place most mornings.",
+  "objection": "My coffee place is closer",
+  "habit": "you meet friends for coffee on Saturdays"
+ }
+]

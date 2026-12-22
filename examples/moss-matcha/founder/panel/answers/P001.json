@@ -1,0 +1,13 @@
+{
+  "id": "P001",
+  "buys": true,
+  "purchases_first_month": 5,
+  "reason_code": "quality",
+  "reason": "Unsweetened ceremonial matcha with oat milk is exactly the kind of clean swap I make for coffee, and $6.50 is nothing to me. But I'd only grab it on my two office days, since it's a takeaway counter and not somewhere I can sit and work.",
+  "objection": "Six stools and mostly takeaway means it doesn't solve my real problem on the three days I'm home and want a place to work from, so it stays a commute-day drink, not a habit.",
+  "would_change_my_mind": "Proper seating with wifi and outlets where I could actually spend a morning working would turn this into an almost daily stop.",
+  "price_too_cheap": 3.5,
+  "price_cheap": 5,
+  "price_expensive": 7.75,
+  "price_too_expensive": 9.5
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P009",
+  "buys": true,
+  "purchases_first_month": 2,
+  "reason_code": "values",
+  "reason": "Ceremonial-grade matcha with oat milk is exactly the kind of cleaner swap I look for, so I'd try it at $4.95 opening week. After that it's an occasional treat on office days, not a daily habit, because I'm home three days a week and make my own drinks there.",
+  "objection": "$6.50 is steep for a drink I can make at home for a fraction of that, and 'ceremonial-grade' is a label anyone can slap on. I'd need it to actually taste noticeably better and not be loaded with syrup.",
+  "would_change_my_mind": "A loyalty card or a regular price closer to $5.50, plus being able to see unsweetened is the default.",
+  "price_too_cheap": 3.5,
+  "price_cheap": 4.75,
+  "price_expensive": 6.0,
+  "price_too_expensive": 7.5
+}

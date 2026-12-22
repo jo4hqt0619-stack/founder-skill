@@ -1,0 +1,13 @@
+{
+  "id": "P008",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "On weekdays I grab cheap coffee, and my nicer drink is on Saturday with friends, where we want somewhere to sit and talk. A takeaway counter with six stools built for the commute doesn't fit either of those, and $6.50 is steep for a drink.",
+  "objection": "It's priced like a treat but set up like a grab-and-go commuter stop, so it's not where I'd spend my Saturday money and too pricey for my weekday coffee.",
+  "would_change_my_mind": "A proper place to sit with a couple of friends on Saturday; then I'd try it, especially at the $4.95 opening price.",
+  "price_too_cheap": 2.5,
+  "price_cheap": 4,
+  "price_expensive": 5.5,
+  "price_too_expensive": 7
+}

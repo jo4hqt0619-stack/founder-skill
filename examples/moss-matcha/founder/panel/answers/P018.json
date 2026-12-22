@@ -1,0 +1,13 @@
+{
+  "id": "P018",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "On weekdays I grab cheap coffee and $6.50 isn't a walk-to-work price for me. My nice drink is Saturday with friends, and a mostly-takeaway counter with six stools isn't where we'd sit and catch up.",
+  "objection": "$6.50 is steep for a drink, and they built it for a weekday habit I don't have.",
+  "would_change_my_mind": "Proper seating, or a reason to make it our Saturday spot. Then I might treat myself once.",
+  "price_too_cheap": 2.5,
+  "price_cheap": 4,
+  "price_expensive": 5.75,
+  "price_too_expensive": 7
+}

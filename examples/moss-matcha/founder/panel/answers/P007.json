@@ -1,0 +1,13 @@
+{
+  "id": "P007",
+  "buys": false,
+  "purchases_first_month": 0,
+  "reason_code": "habit",
+  "reason": "I have my café, they start my order when I walk in, and I like that. I'd maybe take the free tasting shot walking past during opening week, but I'm not switching my morning routine for matcha.",
+  "objection": "My coffee place is closer and I actually want coffee in the morning, not matcha. A second stop on the way to work just isn't going to happen.",
+  "would_change_my_mind": "If my café closed or went downhill, or if I genuinely got hooked on matcha from the tasting shot and wanted it as an afternoon thing.",
+  "price_too_cheap": 3.5,
+  "price_cheap": 5,
+  "price_expensive": 7,
+  "price_too_expensive": 8.5
+}

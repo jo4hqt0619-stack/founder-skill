@@ -1,0 +1,13 @@
+{
+  "id": "P005",
+  "buys": true,
+  "purchases_first_month": 2,
+  "reason_code": "habit",
+  "reason": "Ceremonial matcha with oat milk is the kind of cleaner swap I already go looking for, so I'd grab one at $4.95 during opening week and maybe once more after. But at $6.50 it's a treat, not something I'd replace my daily routine with.",
+  "objection": "$6.50 every day adds up fast, and King St W isn't on my way from the gym near Spadina, so it would have to be really good to pull me off my usual route. I'd also want to know if it's sweetened or full of syrup.",
+  "would_change_my_mind": "A clear unsweetened option plus a punch card or loyalty discount that brings a regular cup closer to $5.",
+  "price_too_cheap": 3,
+  "price_cheap": 4.5,
+  "price_expensive": 6.5,
+  "price_too_expensive": 8
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P012",
+  "buys": true,
+  "purchases_first_month": 3,
+  "reason_code": "other",
+  "reason": "A new matcha bar with an opening-week deal is exactly the kind of thing I try and post about, and the free tasting shot means I'm not risking much. I'd go opening week, then maybe a couple more times if it's actually good, but I'm not switching my daily coffee to it.",
+  "objection": "I honestly don't know if I like matcha unsweetened, and I'd hate to pay $6.50 for something that tastes like grass when my usual coffee is cheaper and I know I like it.",
+  "would_change_my_mind": "If the tasting shot tastes bad or it's not near my route, I'd go once for the post and never come back.",
+  "price_too_cheap": 3.0,
+  "price_cheap": 4.5,
+  "price_expensive": 6.5,
+  "price_too_expensive": 8.0
+}

@@ -1,0 +1,13 @@
+{
+  "id": "P006",
+  "buys": true,
+  "purchases_first_month": 4,
+  "reason_code": "need",
+  "reason": "Unsweetened ceremonial matcha with oat milk is exactly the cleaner swap I've been trying to make, and King St W is right on my way from the gym near Spadina. I'd grab a few during opening week at $4.95, but at $6.50 it's a treat, not my daily cup.",
+  "objection": "$6.50 is steep for a drink I'd want most mornings; at four or five a week that adds up fast on my salary, and I'm not sure the Moss card discount is enough to make it a habit.",
+  "would_change_my_mind": "A regular price closer to $5, or a bigger prepaid discount, would turn it from an occasional treat into my daily post-gym drink.",
+  "price_too_cheap": 3,
+  "price_cheap": 4.5,
+  "price_expensive": 6,
+  "price_too_expensive": 7.5
+}

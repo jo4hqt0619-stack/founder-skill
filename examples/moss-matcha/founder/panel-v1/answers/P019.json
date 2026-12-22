@@ -1,0 +1,13 @@
+{
+  "id": "P019",
+  "buys": true,
+  "purchases_first_month": 1,
+  "reason_code": "habit",
+  "reason": "At $4.95 opening week I'd grab one out of curiosity if I'm on King West, but my weekday coffee is at my café where they already know my order, and Saturdays I'm sitting down with friends, not perched on one of six stools.",
+  "objection": "It's a takeaway counter that doesn't fit how I actually drink coffee, and at $6.50 it's a treat, not something that replaces my regular spot.",
+  "would_change_my_mind": "If it were right on my commute and the matcha was clearly better than what my café already makes, I might work it in once a week.",
+  "price_too_cheap": 3,
+  "price_cheap": 4.5,
+  "price_expensive": 6.5,
+  "price_too_expensive": 8
+}
