@@ -79,7 +79,9 @@ TEXT = {
                   "rank": "Ranking", "pick": "Founder picks"},
         "member": {"product": "product lens", "offers": "offers lens", "monopoly": "monopoly lens"},
         "lens": {}, "n_ideas": "%s ideas", "n_cards": "%s buyers", "n_scored": "%s scored", "buys": "%d would buy",
-        "steps_done": "%d of %d steps",
+        "steps_done": "%d of %d steps", "result": "Result", "open": "open the result",
+        "r_panel": "%d of %d would buy (%d%%)", "r_top": "Top idea: %s (waiting for the founder's pick)",
+        "r_pick": "Picked: %s",
     },
     "ja": {
         "lang": "ja", "status": "進捗", "sub": "会社の進捗ボード。founder-ceo が次のフォルダから作成:",
@@ -115,7 +117,8 @@ TEXT = {
         "lens": {"problems": "不満の声", "edge": "自分の強み", "adjacent": "隣接事業", "shifts": "変化",
                  "proven-elsewhere": "他地域の成功例"},
         "n_ideas": "%s案", "n_cards": "%s人", "n_scored": "%s 採点済み", "buys": "買う %d人",
-        "steps_done": "%d / %d 手順",
+        "steps_done": "%d / %d 手順", "result": "結果", "open": "結果を開く",
+        "r_panel": "%d人中%d人が買う（%d%%）", "r_top": "1位: %s（創業者の選択待ち）", "r_pick": "選ばれた案: %s",
     },
 }
 
@@ -334,6 +337,9 @@ def render(rep, ctx, refresh=0, running=(), lang="en"):
             return "%s \u00b7 %s" % (n, t["buys"] % st["buys"])
         return n
 
+    def fref(path):  # the page lives in founder/ceo/
+        return os.path.relpath(path, os.path.join(folder, "ceo")).replace(os.sep, "/")
+
     mcards = []
     for m in meets:
         cols, cur = [], None
@@ -352,16 +358,34 @@ def render(rep, ctx, refresh=0, running=(), lang="en"):
                     extra = '<div class="mbar" role="img" aria-label="%d/%d"><span style="width:%d%%"></span></div>' % (
                         st["count"], st["total"], pct)
                 label = sname(st) if (len(sts) > 1 or key in ("member", "scout")) else ""
-                boxes.append('<div class="mstep s-%s"><span class="mico" aria-hidden="true">%s</span>'
-                             '<span class="mtext">%s<small>%s %s</small></span>%s</div>' % (
-                                 MCLS[st["state"]], MICON[st["state"]], e(label) or e(t["mstate"][st["state"]]),
-                                 e(t["mstate"][st["state"]]) if label else "", e(snote(st)), extra))
+                inner = ('<span class="mico" aria-hidden="true">%s</span><span class="mtext">%s<small>%s %s</small></span>%s' % (
+                    MICON[st["state"]], e(label) or e(t["mstate"][st["state"]]),
+                    e(t["mstate"][st["state"]]) if label else "", e(snote(st)), extra))
+                if st.get("path"):
+                    boxes.append('<a class="mstep s-%s" href="%s">%s</a>' % (MCLS[st["state"]], e(fref(st["path"])), inner))
+                else:
+                    boxes.append('<div class="mstep s-%s">%s</div>' % (MCLS[st["state"]], inner))
             head = t["group"][key] + (" (%d)" % len(sts) if len(sts) > 1 else "")
             html_cols.append('<div class="mcol"><div class="mhead">%s</div>%s</div>' % (e(head), "".join(boxes)))
+        res = m.get("result")
+        result = ""
+        if res:
+            if res["kind"] == "panel":
+                pct = round(100.0 * res["buys"] / res["of"]) if res["of"] else 0
+                text = t["r_panel"] % ((res["of"], res["buys"], pct) if lang == "ja" else (res["buys"], res["of"], pct))
+            elif res["kind"] == "top":
+                text = t["r_top"] % res["text"] if res["text"] else ""
+            elif res["kind"] == "pick":
+                text = t["r_pick"] % res["text"] if res["text"] else ""
+            else:
+                text = res.get("text", "")
+            result = ('<div class="mresult"><span class="mrl">%s</span><span class="mrt">%s</span>'
+                      '<a class="mopen" href="%s">%s \u2192</a></div>') % (
+                          e(t["result"]), e(text), e(fref(res["path"])), e(t["open"]))
         mcards.append('<div class="mcard m-%s"><div class="mtitle"><b>%s</b>%s<span class="mcount">%s</span></div>'
-                      '<div class="mtrack">%s</div></div>' % (
+                      '%s<div class="mtrack">%s</div></div>' % (
                           MCLS[m["state"]], e(t["meet"][m["key"]]), mchip(m["state"]),
-                          e(t["steps_done"] % (m["done"], m["of"])),
+                          e(t["steps_done"] % (m["done"], m["of"])), result,
                           '<div class="marrow" aria-hidden="true">\u2192</div>'.join(html_cols)))
     meet = ('<h2>%s</h2><p class="sub">%s</p>%s' % (e(t["h_meet"]), e(t["meet_sub"]), "".join(mcards))) if mcards else ""
 
@@ -493,6 +517,11 @@ a { color:inherit; text-decoration:underline; text-decoration-color:var(--line);
 @keyframes pulse { 50%% { opacity:.45; } }
 @media (prefers-reduced-motion: reduce) { .mstep.s-next .mico { animation:none; } }
 .mtext { font-size:12.5px; font-weight:600; } .mtext small { display:block; font-weight:400; color:var(--text2); font-size:11px; }
+a.mstep { color:inherit; text-decoration:none; } a.mstep:hover { border-color:var(--text2); }
+.mresult { display:flex; flex-wrap:wrap; gap:10px; align-items:baseline; background:var(--bg); border-radius:8px;
+  padding:8px 12px; margin:0 0 12px; }
+.mrl { font-size:11px; font-weight:700; color:var(--text2); } .mrt { font-size:14px; font-weight:600; flex:1; min-width:240px; }
+.mopen { font-size:12px; font-weight:600; white-space:nowrap; }
 .mbar { flex-basis:100%%; height:6px; background:var(--idle); border-radius:3px; overflow:hidden; }
 .mbar span { display:block; height:100%%; background:var(--next); }
 .mstep.s-good .mbar span { background:var(--good); }

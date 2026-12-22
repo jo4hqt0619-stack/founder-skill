@@ -11,6 +11,10 @@ meetings(folder) returns one entry per meeting that has started:
     {"key": "board", "state": "running" | "done", "done": 2, "of": 4,
      "steps": [{"key": "member", "name": "product", "state": "done", "note": "6/10, FUND IF"}, ...]}
 
+A finished meeting also has a "result": the file to open and the one line that
+sums it up (the board's vote, how many panel buyers would buy, the top idea or the
+founder's pick). Every step that has a file carries its "path".
+
 Step states: "done", "running" (the step under way; members and scouts run side by
 side, so all of them at once), "waiting" (not
 reached yet), "stale" (written before the meeting's brief changed, so it is from
@@ -48,6 +52,26 @@ def _ideas(data):
     return data if isinstance(data, list) else []
 
 
+def _after(path, marker, heading=False, keep=False):
+    """The first line starting with `marker` (heading=True), or the first non-empty
+    line after the first heading starting with `marker`. Empty if there is none."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            lines = [ln.strip() for ln in fh.read(20000).splitlines()]
+    except OSError:
+        return ""
+    for i, ln in enumerate(lines):
+        if ln.startswith(marker):
+            if heading:
+                return ln if keep else ln[len(marker):].strip()
+            for nxt in lines[i + 1:]:
+                if nxt.startswith("#"):
+                    return ""
+                if nxt:
+                    return nxt
+    return ""
+
+
 def _finish(key, steps):
     """The first step not done is under way, with every step of the same kind (members and
     scouts work in parallel). The meeting is done when every step is."""
@@ -70,7 +94,8 @@ def _step(key, name, path, since, note=""):
         state = "stale"
     else:
         state = "done"
-    return {"key": key, "name": name, "state": state, "note": note if state != "waiting" else ""}
+    return {"key": key, "name": name, "state": state, "note": note if state != "waiting" else "",
+            "path": path if t is not None else ""}
 
 
 def board(folder):
@@ -92,7 +117,12 @@ def board(folder):
             pass
         steps.append(_step("member", lens, path, since, note))
     steps.append(_step("chair", "chair", os.path.join(folder, "board.md"), since))
-    return _finish("board", steps)
+    m = _finish("board", steps)
+    if m["state"] == "done":
+        m["result"] = {"kind": "board", "path": os.path.join(folder, "board.md"),
+                       "text": _after(os.path.join(folder, "board.md"), "## "),
+                       "votes": [s["note"] for s in steps if s["key"] == "member"]}
+    return m
 
 
 def panel(folder):
@@ -108,12 +138,19 @@ def panel(folder):
     got = len(fresh)
     steps.append({"key": "answers", "name": "answers",
                   "state": "done" if n and got >= n else ("waiting" if not got else "running"),
-                  "note": "%d/%d" % (got, n), "count": got, "total": n, "buys": buys})
+                  "note": "%d/%d" % (got, n), "count": got, "total": n, "buys": buys,
+                  "path": os.path.join(folder, "panel", "answers") if got else ""})
     last = max([_mtime(a) or 0 for a in fresh] + [since])
     steps.append(_step("tally", "tally", os.path.join(folder, "panel", "results.json"), last))
     if steps[1]["state"] == "running" and steps[2]["state"] == "stale":
         steps[2]["state"] = "waiting"  # the tally from an earlier round; this round's is not reached yet
-    return _finish("consumer", steps)
+    m = _finish("consumer", steps)
+    if m["state"] == "done":
+        res = _json(os.path.join(folder, "panel", "results.json")) or {}
+        md = os.path.join(folder, "panel", "results.md")
+        m["result"] = {"kind": "panel", "path": md if os.path.exists(md) else os.path.join(folder, "panel", "results.json"),
+                       "buys": res.get("buys", buys), "of": res.get("answered", got)}
+    return m
 
 
 def ideas(folder):
@@ -141,11 +178,18 @@ def ideas(folder):
     else:
         state, note = "done", "%d/%d" % (scored, len(items))
     steps.append({"key": "screener", "name": "screener", "state": state, "note": note,
-                  "count": scored, "total": len(items)})
+                  "count": scored, "total": len(items), "path": pool if items else ""})
     short = os.path.join(base, "shortlist.md")
     steps.append(_step("rank", "rank", short, _mtime(pool) if state == "done" else None))
     steps.append(_step("pick", "pick", os.path.join(folder, "idea.md"), _mtime(short)))
-    return _finish("ideas", steps)
+    m = _finish("ideas", steps)
+    if steps[-1]["state"] == "done":  # the founder picked
+        m["result"] = {"kind": "pick", "path": os.path.join(folder, "idea.md"),
+                       "text": _after(os.path.join(folder, "idea.md"), "# ", heading=True)}
+    elif steps[-2]["state"] == "done":  # ranked, waiting for the pick
+        top = re.match(r"###\s*1\.\s*(.+)", _after(short, "### 1.", heading=True, keep=True) or "")
+        m["result"] = {"kind": "top", "path": short, "text": top.group(1).strip() if top else ""}
+    return m
 
 
 def meetings(folder):

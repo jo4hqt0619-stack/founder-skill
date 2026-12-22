@@ -99,6 +99,38 @@ class Meetings(unittest.TestCase):
         self.write("board.md", at=30)  # the meeting is over
         self.assertNotIn("実行中: 取締役会", org.render_html(org.report(self.d), lang="ja"))
 
+    def test_results_and_links(self):
+        self.write("ceo/charter.md")
+        self.write("idea.md", "# Moss Matcha Bar\n")
+        self.write("board/brief.md", at=10)
+        for lens in ("product", "offers", "monopoly"):
+            self.write("board/%s.md" % lens, "Score: 5/10 | Vote: FUND IF\n", at=20)
+        self.write("board.md", "# The board\n\n## The vote\n\n3 FUND IF, 0 FUND, 0 PASS.\n", at=30)
+        self.write("panel/panel.json", {"n": 2}, at=40)
+        self.write("panel/answers/P001.json", {"buys": True}, at=50)
+        self.write("panel/answers/P002.json", {"buys": False}, at=50)
+        self.write("panel/results.json", {"buys": 1, "answered": 2}, at=60)
+        self.write("panel/results.md", at=60)
+        res = {m["key"]: m.get("result") for m in meetings.meetings(self.d)}
+        self.assertEqual(res["board"]["text"], "3 FUND IF, 0 FUND, 0 PASS.")
+        self.assertEqual((res["consumer"]["buys"], res["consumer"]["of"]), (1, 2))
+        page = org.render_html(org.report(self.d), lang="ja")
+        for part in ("3 FUND IF, 0 FUND, 0 PASS.", "2人中1人が買う（50%）", "結果を開く", 'href="../board.md"',
+                     'href="../board/product.md"', 'href="../panel/results.md"', 'href="../panel/answers"'):
+            self.assertIn(part, page)
+
+    def test_ideas_result_is_the_top_idea_then_the_pick(self):
+        self.write("ideas/brief.md")
+        self.write("ideas/ideas.json", {"ideas": [{"scores": {"pain": 3}}]}, at=10)
+        self.write("ideas/shortlist.md", "# Shortlist\n\n### 1. Tool rental shed (63.3)\n", at=20)
+        r = meetings.ideas(self.d)["result"]
+        self.assertEqual((r["kind"], r["text"]), ("top", "Tool rental shed (63.3)"))
+        self.write("idea.md", "# Tool rental shed\n", at=30)
+        r = meetings.ideas(self.d)["result"]
+        self.assertEqual((r["kind"], r["text"]), ("pick", "Tool rental shed"))
+        self.write("ceo/charter.md")
+        self.assertIn("Picked: Tool rental shed", org.render_html(org.report(self.d)))
+
     def test_no_meetings_no_section(self):
         self.write("ceo/charter.md")
         self.write("idea.md")
