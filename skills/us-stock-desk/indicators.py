@@ -10,6 +10,10 @@ and rule-based setup labels (uptrend pullback, breakout, overbought, ...).
     python3 indicators.py market/prices/*.csv --out market/2026-12-19/technicals.md
     python3 indicators.py market/prices/NVDA.csv --json
 
+JSON input (file ending .json): a list of daily bars with date and close, as
+Tiingo's end-of-day prices endpoint returns; adjClose/adjHigh/adjLow/adjVolume
+are used when present.
+
 CSV columns (header names, any case): Date and Close are required; High, Low
 and Volume are used when present. "Adj Close" is preferred over Close when both
 exist ("timestamp" is accepted for Date). Most daily-history CSV downloads
@@ -46,8 +50,43 @@ def ticker_from(path):
     return name.upper()
 
 
+def _from_records(records, path):
+    """Rows from a JSON list of daily bars (e.g. Tiingo's end-of-day prices)."""
+    rows = []
+    for r in records:
+        if not isinstance(r, dict):
+            continue
+        k = {str(key).lower(): v for key, v in r.items()}
+        c = _f(k.get("adjclose", k.get("close")))
+        d = str(k.get("date") or k.get("timestamp") or "")[:10]
+        if c is None or c <= 0 or not d:
+            continue
+        rows.append({"date": d, "close": c,
+                     "high": _f(k.get("adjhigh", k.get("high"))),
+                     "low": _f(k.get("adjlow", k.get("low"))),
+                     "volume": _f(k.get("adjvolume", k.get("volume")))})
+    return rows
+
+
 def read(path):
-    """Return a list of dicts with date, close, high, low, volume, oldest first."""
+    """Return a list of dicts with date, close, high, low, volume, oldest first.
+
+    CSV (header row) or JSON (a list of daily bars). Adjusted prices are used
+    when the source gives them, so splits do not break the moving averages."""
+    if path.lower().endswith(".json"):
+        with open(path, encoding="utf-8") as fh:
+            try:
+                data = json.load(fh)
+            except json.JSONDecodeError as e:
+                raise IndicatorError("%s: not valid JSON (%s)" % (path, e))
+        if isinstance(data, dict):
+            raise IndicatorError("%s: expected a list of daily bars, got an object: %s"
+                                 % (path, str(data)[:200]))
+        rows = _from_records(data, path)
+        rows.sort(key=lambda r: r["date"])
+        if len(rows) < 15:
+            raise IndicatorError("%s: %d usable rows, need at least 15" % (path, len(rows)))
+        return rows
     with open(path, encoding="utf-8-sig", newline="") as fh:
         reader = csv.DictReader(fh)
         if not reader.fieldnames:
@@ -57,7 +96,7 @@ def read(path):
             cols["date"] = cols["timestamp"]
         if "date" not in cols or ("close" not in cols and "adj close" not in cols):
             raise IndicatorError("%s: needs Date and Close columns, found %s" % (path, reader.fieldnames))
-        ckey = cols.get("adj close") or cols["close"]
+        ckey = cols.get("adj close") or cols.get("adjclose") or cols["close"]
         rows = []
         for r in reader:
             c = _f(r.get(ckey))
@@ -220,7 +259,7 @@ def report(results, errors=()):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("csv", nargs="+", help="daily price CSV(s), one per ticker")
+    ap.add_argument("csv", nargs="+", help="daily price CSV or JSON file(s), one per ticker")
     ap.add_argument("--out", help="write the markdown report here")
     ap.add_argument("--json", action="store_true", help="print JSON instead of markdown")
     a = ap.parse_args(argv)

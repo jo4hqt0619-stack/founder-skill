@@ -161,7 +161,7 @@ Japanese.
 | stocks | `us-risk-manager` | The dissent: event risk, froth, overlap; pass, conditional or reject. |
 
 `/us-stock-desk --research` is the weekly hunt: the desk looks for stocks that could rise on its own, whatever you hold, and keeps `market/candidates.md` (up to ten names with catalysts, buy zones and exit lines) and `market/track-record.md` (every pick against SPY, misses included). `/us-stock-desk NVDA TSLA` deep-dives named tickers; `/us-stock-desk --quick`
-reads only the mood. `/us-stock-desk --pulse` is a light hourly check built
+reads only the mood. `/us-stock-desk --pulse` is a light check (hourly in regular hours, every three hours outside them) built
 for the 23-hour session (Sunday 9 p.m. to Friday 8 p.m. ET, since 6 December
 2026): `session.py` says which session it is, and the pulse skips closed hours,
 flags big moves and news, and calls in the analysts only on an alert. Put your holdings and watchlist in `market/watchlist.md`
@@ -171,7 +171,7 @@ and every run covers them too (optional).
 python3 skills/us-stock-desk/indicators.py market/prices/*.csv --out market/2026-12-19/indicators.md
 ```
 
-**`indicators.py`** reads daily price CSVs (most vendor and broker downloads work as
+**`indicators.py`** reads daily price CSVs or Tiingo end-of-day JSON (most vendor and broker downloads work as
 they are) and reports SMA 20/50/200, RSI 14, ATR 14, distance from the 52-week
 high, volume against its 20-day average, returns and rule-based labels
 (pullback in uptrend, breakout on volume, overbought, oversold). The agents

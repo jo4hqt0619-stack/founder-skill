@@ -21,6 +21,28 @@ def write_csv(closes, volumes=None, name="TEST.csv"):
 
 
 class Indicators(unittest.TestCase):
+    def test_tiingo_style_json(self):
+        import json
+        bars = [{"date": "2026-%02d-%02dT00:00:00.000Z" % (1 + i // 28, 1 + i % 28), "close": 10.0,
+                 "adjClose": 100 + i * 0.5, "adjHigh": 101 + i * 0.5, "adjLow": 99 + i * 0.5,
+                 "adjVolume": 1000} for i in range(260)]
+        p = os.path.join(tempfile.mkdtemp(), "AVGO.json")
+        with open(p, "w") as fh:
+            json.dump(bars, fh)
+        self.assertEqual(ind.ticker_from(p), "AVGO")
+        rows = ind.read(p)
+        self.assertEqual(rows[0]["date"], "2026-01-01")
+        m = ind.analyse(rows)
+        self.assertEqual(m["close"], 100 + 259 * 0.5)
+        self.assertEqual(m["trend"], "up")
+
+    def test_json_error_object_is_refused(self):
+        p = os.path.join(tempfile.mkdtemp(), "X.json")
+        with open(p, "w") as fh:
+            fh.write('{"detail": "Invalid token."}')
+        with self.assertRaises(ind.IndicatorError):
+            ind.read(p)
+
     def test_steady_uptrend(self):
         closes = [100 + i * 0.5 for i in range(260)]
         m = ind.analyse(ind.read(write_csv(closes)))

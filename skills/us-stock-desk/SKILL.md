@@ -9,7 +9,7 @@ description: >-
   1本のデイリーレポートにまとめる。Use when the user says "今日の米国株",
   "米国株デイリー", "地合いは？", "今は買い場？", "値上がりしそうな米国株",
   "<ティッカー>を詳しく見て", "US market today", "daily stock brief". --pulse は
-  23時間取引の間ずっと毎時回す軽い巡回（定期実行向け）。--research は週1回の
+  23時間取引の間ずっと回す軽い巡回（通常取引は毎時、時間外は3時間おき）（定期実行向け）。--research は週1回の
   本格的な銘柄発掘で、これから上がりそうな株の候補リスト（market/candidates.md）と
   その成績表（market/track-record.md）を作る。
 argument-hint: "[空欄=デイリー全体] | --research | <TICKER ...> | --quick | --pulse"
@@ -29,7 +29,7 @@ argument-hint: "[空欄=デイリー全体] | --research | <TICKER ...> | --quic
   us-equity-analyst と us-technical-analyst、続けて us-risk-manager、最後に
   us-chief-strategist（候補表とウォッチリスト節だけ）を動かす。
 - `--quick`: マクロ・ニュース・セクターの3人とチーフだけ。5分で地合いを見る。
-- `--pulse`: **毎時の巡回**（下の「pulse モード」）。市場が閉まっていれば何もしない。
+- `--pulse`: **定期の巡回**（下の「pulse モード」）。市場が閉まっていれば何もしない。
 
 ## メンバー（agents/ フォルダ、合計10人）
 
@@ -72,11 +72,14 @@ argument-hint: "[空欄=デイリー全体] | --research | <TICKER ...> | --quic
 - ユーザーからの注文: <「半導体を重点的に」など。なければ「なし」>
 - 出力フォルダ: market/<日付>/
 - indicators.py: <このスキルの indicators.py の絶対パス>
-- 価格CSVの取り方: ユーザーがデータAPIのキーを環境に保存していれば、その日足
-  CSVを `market/prices/<TICKER>.csv` に保存する。なければ、ユーザーが置いたCSVを使う。
-  どちらもなければ indicators.py は使わず、信頼できる相場ページの数値を出典つきで使い、
-  計算が要る指標は「未取得」とする。ボット確認やログインのあるサイトは回避しない。
-- 使い方: `python3 <indicators.py> market/prices/*.csv --out market/<日付>/indicators.md`
+- 価格データの取り方（Tiingo。トークンは環境に保存済みで、通信時に自動で付く）:
+  `curl -sS "https://api.tiingo.com/tiingo/daily/<ticker小文字>/prices?startDate=<1年と1か月前 YYYY-MM-DD>" -o market/prices/<TICKER>.json`
+  ヘッダーやトークンは自分で付けない。返ってきたのがエラー（`{"detail": ...}` のような
+  オブジェクト）なら「未取得」とし、エラー文を書く。Tiingo が使えなければ、ユーザーが
+  置いたCSVか、信頼できる相場ページの数値を出典つきで使い、計算が要る指標は「未取得」。
+  ボット確認やログインのあるサイトは回避しない。
+- 使い方: `python3 <indicators.py> market/prices/*.json --out market/<日付>/indicators.md`
+  （出典は「Tiingo end-of-day、取得時刻 <ET>」と書く）
 ```
 
 `${CLAUDE_SKILL_DIR}` が展開されていなければ、Claude Code が表示したこのスキルの
@@ -191,11 +194,11 @@ screener.md の候補（最大8銘柄、ウォッチリスト優先）につい�
 ユーザーへの返事: 候補の上位5銘柄（ティッカー、上がる理由一言、カタリストの日付、
 撤退ライン）、外した銘柄、成績表の集計の1行、レポートのパス。
 
-## pulse モード（23時間取引の間、毎時）
+## pulse モード（23時間取引の間。通常取引は毎時、時間外は3時間おき）
 
 2026年12月6日から Nasdaq と NYSE Arca は米国株を1日23時間・週5日取引する
 （日曜 21:00 ET 〜 金曜 20:00 ET、月〜木の 20:00〜21:00 ET は休止）。pulse は
-その間ずっと毎時回す前提の**軽い**巡回で、10人全員は動かさない。
+その間ずっと回す**軽い**巡回（通常取引は毎時、時間外は3時間おき）で、10人全員は動かさない。
 
 1. **今どのセッションか:** `python3 ${CLAUDE_SKILL_DIR}/session.py --json` を実行する。
    `open` が false（休止・週末・祝日）なら、「休場中、次は <next_session> が
@@ -230,7 +233,8 @@ ALERT: <件数> / または「アラートなし」
 ## エスカレーションした場合の結論（買い場 / 条件つき / 待ち / 撤退ライン接近）
 ```
 
-`minutes_into_session` が60未満（そのセッション最初の pulse）なら、直前の
+そのセッションで最初の pulse（`minutes_into_session` が、通常取引中は60未満、
+時間外は180未満）なら、直前の
 セッションの振り返り（例: 通常取引が終わった直後なら当日の引け、夜間取引の
 明けなら夜間の動き）を3〜5行で先頭に足す。
 
@@ -264,9 +268,10 @@ ALERT: <件数> / または「アラートなし」
 
 ### 定期実行の組み方
 
-- pulse: 23時間の間、毎時。cron は ET（`CRON_TZ=America/New_York`）で3本に分ける
-  （日曜 21〜23時 / 月〜木 0〜19時と21〜23時 / 金曜 0〜19時）。session.py が
-  祝日と休止を判定するので、多めに起動しても空振りで終わる。
+- pulse: 通常取引（9:30〜16:00 ET）は毎時、時間外（夜間・プレ・アフター）は3時間おき。
+  cron は ET（`CRON_TZ=America/New_York`）の毎時5分で3本に分ける: 日曜 22時 /
+  月〜木 0,3,6,9時・10〜16時・19,22時 / 金曜 0,3,6,9時・10〜16時・19時。
+  session.py が祝日と休止を判定するので、多めに起動しても空振りで終わる。
 - デイリー全体（10人）: 平日の寄り前に1回（例 08:40 ET）。候補リストを更新する。
 - research（10人、深掘り8銘柄）: 週1回、日曜の昼（例 13:20 ET、夜間取引が始まる前）。
 - pulse は候補リストの検討ゾーンと撤退ラインを見張る。
@@ -296,7 +301,7 @@ market/<日付>/brief.md
 market/<日付>/macro.md news.md sectors.md sentiment.md earnings.md
 market/<日付>/screener.md technicals.md indicators.md stocks/<TICKER>.md risk.md
 market/<日付>/daily-report.md       ← これを読む
-market/<日付>/pulse/<HHMM>ET.md     毎時の巡回（--pulse）
+market/<日付>/pulse/<HHMM>ET.md     定期の巡回（--pulse）
 market/research/<日付>/             週次の銘柄発掘（--research）
 market/candidates.md                デスクが追いかける候補（最大10）
 market/track-record.md              候補の成績表（SPY 比）
