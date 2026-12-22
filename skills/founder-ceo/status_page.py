@@ -1,10 +1,14 @@
 """The status page for founder-ceo, drawn as diagrams. Standard library only, no network.
 
 org.py calls render(); nothing here reads a department's work, only file names,
-file times (through org.py's report) and founder/ceo/decisions.md.
+file times (through org.py's report), founder/ceo/decisions.md, and, through
+meetings.py, a line or two of a meeting's files (a member's score and vote, whether
+a panel answer buys, how many ideas a scout wrote).
 
 The page, top to bottom:
     1. progress: how many departments are done, a segmented meter, what the CEO is on
+       then meetings (meetings.py): the board, the panel and the ideas department step
+       by step, while they run, with members and scouts that work side by side stacked
     2. the org chart, as a tree: founder -> CEO -> divisions -> departments
     3. the flow: waves 0 to 9 left to right, parallel departments stacked, arrows
        between waves, a badge on any department with decisions waiting for the founder
@@ -17,6 +21,16 @@ meaning alone. Light and dark mode. English or Japanese (lang="ja").
 
 import html
 import os
+
+
+def _meetings():
+    """meetings.py sits next to this file."""
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "meetings.py")
+    spec = importlib.util.spec_from_file_location("founder_ceo_meetings", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 DIVISIONS = [
     ("new", ["ideas"]), ("strategy", ["board"]), ("research", ["competitors"]), ("customer", ["consumer"]),
@@ -57,6 +71,15 @@ TEXT = {
                  "brand": "brand", "launch": "launch", "plan": "plan"},
         "where": {"gate": "gate: %s", "charter": "charter", "process": "process"},
         "who": {"ceo": "CEO", "founder": "founder", "pending": "pending founder"},
+        "h_meet": "Meetings", "meet_sub": "Each member writes its own file the moment it is done, so this shows a meeting while it runs.",
+        "meet": {"ideas": "Ideas meeting", "board": "Board meeting", "consumer": "Consumer panel"},
+        "mstate": {"done": "Done", "running": "In progress", "waiting": "Not yet", "stale": "Earlier round"},
+        "group": {"brief": "Brief", "member": "Members", "chair": "Chair sums up", "cards": "Persona cards",
+                  "answers": "Answers", "tally": "Tally", "scout": "Scouts", "screener": "Screener",
+                  "rank": "Ranking", "pick": "Founder picks"},
+        "member": {"product": "product lens", "offers": "offers lens", "monopoly": "monopoly lens"},
+        "lens": {}, "n_ideas": "%s ideas", "n_cards": "%s buyers", "n_scored": "%s scored", "buys": "%d would buy",
+        "steps_done": "%d of %d steps",
     },
     "ja": {
         "lang": "ja", "status": "進捗", "sub": "会社の進捗ボード。founder-ceo が次のフォルダから作成:",
@@ -82,6 +105,17 @@ TEXT = {
                  "ops": "運営", "brand": "ブランド", "launch": "ローンチ", "plan": "事業計画"},
         "where": {"gate": "関門: %s", "charter": "指示書", "process": "進め方"},
         "who": {"ceo": "CEO", "founder": "創業者", "pending": "創業者の判断待ち"},
+        "h_meet": "会議の様子", "meet_sub": "参加者は終わった時点で自分のファイルを書くので、会議の途中経過がここに出ます。",
+        "meet": {"ideas": "新事業会議", "board": "取締役会", "consumer": "消費者パネル"},
+        "mstate": {"done": "完了", "running": "進行中", "waiting": "まだ", "stale": "前の回のもの"},
+        "group": {"brief": "前提資料", "member": "役員", "chair": "議長のまとめ", "cards": "ペルソナ配布",
+                  "answers": "回答", "tally": "集計", "scout": "スカウト", "screener": "審査",
+                  "rank": "順位付け", "pick": "創業者が選ぶ"},
+        "member": {"product": "プロダクト担当", "offers": "オファー担当", "monopoly": "独占担当"},
+        "lens": {"problems": "不満の声", "edge": "自分の強み", "adjacent": "隣接事業", "shifts": "変化",
+                 "proven-elsewhere": "他地域の成功例"},
+        "n_ideas": "%s案", "n_cards": "%s人", "n_scored": "%s 採点済み", "buys": "買う %d人",
+        "steps_done": "%d / %d 手順",
     },
 }
 
@@ -148,6 +182,9 @@ def render(rep, ctx, refresh=0, running=(), lang="en"):
     rows["ideas"] = {"department": "ideas", "output": "founder/" + ctx["shortlist"], "runs": "main",
                      "state": "done" if done_ideas else ("skipped" if has_idea else "ready"),
                      "missing": [], "changed_since": []}
+    meets = _meetings().meetings(folder)
+    live = [m["key"] for m in meets if m["state"] == "running" and rows.get(m["key"], {}).get("state") != "done"]
+    running = list(running) + [d for d in live if d not in running]
     for d in running:
         if d in rows and rows[d]["state"] != "done":
             rows[d]["state"] = "running"
@@ -265,6 +302,69 @@ def render(rep, ctx, refresh=0, running=(), lang="en"):
         e(t["legend"]), "".join(chip(s) for s in ("done", "running", "ready", "redo", "stale", "waiting")),
         e(t["npending"]))
 
+    # meetings: each a row of steps, parallel members stacked in one column
+    MCLS = {"done": "good", "running": "next", "waiting": "idle", "stale": "serious"}
+    MICON = {"done": "\u2713", "running": "\u2026", "waiting": "\u25cb", "stale": "\u21bb"}
+
+    def mchip(state):
+        return '<span class="chip %s"><span aria-hidden="true">%s</span> %s</span>' % (
+            MCLS[state], MICON[state], e(t["mstate"][state]))
+
+    def sname(st):
+        if st["key"] == "member":
+            return t["member"].get(st["name"], st["name"])
+        if st["key"] == "scout":
+            base = st["name"].rstrip("0123456789")
+            num = st["name"][len(base):]
+            lab = t["lens"].get(base, base) if t["lens"] else base
+            return lab + (" " + num if num else "")
+        return t["group"][st["key"]]
+
+    def snote(st):
+        n = st.get("note") or ""
+        if not n:
+            return ""
+        if st["key"] == "scout":
+            return t["n_ideas"] % n
+        if st["key"] == "cards":
+            return t["n_cards"] % n
+        if st["key"] == "screener":
+            return t["n_scored"] % n
+        if st["key"] == "answers" and st.get("count"):
+            return "%s \u00b7 %s" % (n, t["buys"] % st["buys"])
+        return n
+
+    mcards = []
+    for m in meets:
+        cols, cur = [], None
+        for st in m["steps"]:
+            if cur is None or cur[0] != st["key"]:
+                cur = (st["key"], [])
+                cols.append(cur)
+            cur[1].append(st)
+        html_cols = []
+        for key, sts in cols:
+            boxes = []
+            for st in sts:
+                extra = ""
+                if st.get("total"):
+                    pct = round(100.0 * st["count"] / st["total"])
+                    extra = '<div class="mbar" role="img" aria-label="%d/%d"><span style="width:%d%%"></span></div>' % (
+                        st["count"], st["total"], pct)
+                label = sname(st) if (len(sts) > 1 or key in ("member", "scout")) else ""
+                boxes.append('<div class="mstep s-%s"><span class="mico" aria-hidden="true">%s</span>'
+                             '<span class="mtext">%s<small>%s %s</small></span>%s</div>' % (
+                                 MCLS[st["state"]], MICON[st["state"]], e(label) or e(t["mstate"][st["state"]]),
+                                 e(t["mstate"][st["state"]]) if label else "", e(snote(st)), extra))
+            head = t["group"][key] + (" (%d)" % len(sts) if len(sts) > 1 else "")
+            html_cols.append('<div class="mcol"><div class="mhead">%s</div>%s</div>' % (e(head), "".join(boxes)))
+        mcards.append('<div class="mcard m-%s"><div class="mtitle"><b>%s</b>%s<span class="mcount">%s</span></div>'
+                      '<div class="mtrack">%s</div></div>' % (
+                          MCLS[m["state"]], e(t["meet"][m["key"]]), mchip(m["state"]),
+                          e(t["steps_done"] % (m["done"], m["of"])),
+                          '<div class="marrow" aria-hidden="true">\u2192</div>'.join(html_cols)))
+    meet = ('<h2>%s</h2><p class="sub">%s</p>%s' % (e(t["h_meet"]), e(t["meet_sub"]), "".join(mcards))) if mcards else ""
+
     # 4. open decisions, as cards
     if pending:
         cards = "".join('<div class="dcard"><div class="dwhere">\u26a0 %s</div><div class="dtext">%s</div>'
@@ -292,7 +392,7 @@ def render(rep, ctx, refresh=0, running=(), lang="en"):
         "segs": segs, "now": e(now), "on": e(t["on"]), "np": len(pending), "npl": e(t["npending"]),
         "h_org": e(t["h_org"]), "tree": tree, "h_flow": e(t["h_flow"]), "flow": flow, "legend": legend,
         "h_pending": e(t["h_pending"]), "pend": pend, "h_log": e(t["h_log"]), "timeline": timeline,
-        "foot": e(t["foot"]),
+        "foot": e(t["foot"]), "meet": meet,
     }
 
 
@@ -373,6 +473,29 @@ a { color:inherit; text-decoration:underline; text-decoration-color:var(--line);
 .tl-head { display:flex; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--text2); }
 .tl-where { font-weight:700; color:var(--text); } .tl-text { font-size:13px; } .tl-why { font-size:12px; color:var(--text2); }
 .empty { color:var(--text2); }
+/* meetings */
+.mcard { background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--idle); border-radius:12px;
+  padding:14px; margin-bottom:12px; }
+.mcard.m-next { border-left-color:var(--next); } .mcard.m-good { border-left-color:var(--good); }
+.mtitle { display:flex; gap:10px; align-items:center; margin-bottom:12px; } .mtitle b { font-size:15px; }
+.mcount { color:var(--text2); font-size:12px; margin-left:auto; }
+.mtrack { display:flex; align-items:center; gap:6px; overflow-x:auto; padding-bottom:4px; }
+.mcol { display:flex; flex-direction:column; gap:6px; min-width:150px; }
+.mhead { font-size:11px; color:var(--text2); font-weight:700; }
+.marrow { color:var(--conn); font-size:20px; padding:0 2px; }
+.mstep { display:flex; flex-wrap:wrap; align-items:center; gap:8px; border:1px solid var(--line); border-radius:8px; padding:6px 8px; }
+.mstep .mico { width:22px; height:22px; border-radius:50%%; display:inline-flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; color:#fff; background:var(--idle); flex:none; }
+.mstep.s-good .mico { background:var(--good); } .mstep.s-next .mico { background:var(--next); }
+.mstep.s-serious .mico { background:var(--serious); } .mstep.s-idle .mico { background:transparent; color:var(--text2); border:1px solid var(--line); }
+.mstep.s-next { border-color:var(--next); border-width:2px; }
+.mstep.s-next .mico { animation:pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50%% { opacity:.45; } }
+@media (prefers-reduced-motion: reduce) { .mstep.s-next .mico { animation:none; } }
+.mtext { font-size:12.5px; font-weight:600; } .mtext small { display:block; font-weight:400; color:var(--text2); font-size:11px; }
+.mbar { flex-basis:100%%; height:6px; background:var(--idle); border-radius:3px; overflow:hidden; }
+.mbar span { display:block; height:100%%; background:var(--next); }
+.mstep.s-good .mbar span { background:var(--good); }
 footer { color:var(--text2); font-size:12px; margin-top:28px; }
 @media (max-width:860px) { .topgrid { grid-template-columns:1fr; } }
 </style></head>
@@ -387,6 +510,7 @@ footer { color:var(--text2); font-size:12px; margin-top:28px; }
   </div>
   <div class="meter" role="img" aria-label="%(done)d %(of)s">%(segs)s</div>
 </div>
+%(meet)s
 <h2>%(h_org)s</h2>
 <div class="treewrap">%(tree)s</div>
 <h2>%(h_flow)s</h2>

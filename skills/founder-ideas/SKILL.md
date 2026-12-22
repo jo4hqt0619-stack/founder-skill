@@ -62,6 +62,12 @@ The brief: those answers, the limits (`--budget`, default the founder's money;
 outgrow their hours), and how many ideas to aim for (`--n`, default 30, about
 six per scout).
 
+To let the founder watch the meeting, start the status page in watch mode in the
+background (from founder-ceo: `python3 <founder-ceo>/org.py --dir founder --html
+founder/ceo/status.html --watch 10`): it shows each scout's file as it lands, how
+many ideas are scored, the ranking and the pick. Launch the scouts in the
+background so the page moves while they work; stop the watcher at the end.
+
 ## Step 2: the scouts
 
 Launch five sub-agents in ONE message (Agent tool, `subagent_type:

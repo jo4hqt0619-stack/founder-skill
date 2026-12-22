@@ -31,12 +31,18 @@ Tool in this folder:
 python3 "${CLAUDE_SKILL_DIR}/org.py" --dir founder          # the status board and the next wave
 python3 "${CLAUDE_SKILL_DIR}/org.py" --dir founder --json   # the same, for you to read
 python3 "${CLAUDE_SKILL_DIR}/org.py" --dir founder --html founder/ceo/status.html --running <depts> [--lang ja]
+python3 "${CLAUDE_SKILL_DIR}/org.py" --dir founder --html founder/ceo/status.html --watch 10 [--lang ja]  # live, in the background
 ```
 
 `--html` writes the status page the founder watches, drawn as diagrams: progress,
 the org chart as a tree (founder, CEO, divisions, departments), the flow of work
 through the waves with a badge on every department that has a decision waiting for
-the founder, those decisions as cards, and the log as a timeline.
+the founder, those decisions as cards, and the log as a timeline. Above the org
+chart, **meetings**: the board, the consumer panel and the ideas department step by
+step while they run (which members have handed in a memo and how they voted, how
+many panel answers are in and how many buy, which scouts are back, how far the
+screener is). Members write their own files as they finish, so the page can show
+a meeting half way without you writing anything.
 
 **Speak the founder's language.** Write the charter, the decisions log and the CEO
 report in the language the founder writes to you in, and render the page in it:
@@ -214,6 +220,15 @@ naming that wave's departments; after each gate, write it again without. Write t
 decisions log first, so the page shows the gate's decisions. On the first write,
 tell the founder where the page is (`founder/ceo/status.html`); `--refresh 30` makes
 an open browser tab reload by itself.
+
+**Keep it live during meetings.** At the start of the run, start the page in
+watch mode in the background (Bash `run_in_background`): `org.py --dir founder
+--html founder/ceo/status.html --watch 10 --lang <lang>`. It rewrites the page every
+10 seconds and the page reloads every 10, so the founder sees each board memo,
+panel answer and scout file arrive. A department whose meeting has started shows as
+running on its own; keep passing `--running` for delegated departments in your own
+writes. Stop the watcher (by its task id) at the close. Run the sub-agents of a
+meeting in the background where you can, so the page moves while you wait.
 
 ## Step 5: the close
 

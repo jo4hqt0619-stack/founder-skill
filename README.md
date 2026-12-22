@@ -157,8 +157,11 @@ it as a page, `founder/ceo/status.html`, after every wave: progress, the org cha
 with each department's state, the waves, the decisions waiting for you and the log.
 It is drawn as diagrams: the org chart as a tree, the flow of work through the
 waves with a badge where a decision waits for you, open decisions as cards, the log
-as a timeline. `--lang ja` draws it in Japanese. Open it in a browser and watch the
-company work.
+as a timeline. Meetings show while they run: which board members have handed in
+their memo and how they voted, how many panel answers are in and how many buy,
+which idea scouts are back and how far the screener is. With `--watch 10` the page
+rewrites itself every 10 seconds. `--lang ja` draws it in Japanese. Open it in a
+browser and watch the company work.
 
 A whole run, every file it wrote, is in `examples/moss-matcha/`: start with
 `founder/ceo/status.html` and `founder/ceo/report.md`.
@@ -177,6 +180,7 @@ python3 skills/founder-pricing/van_westendorp.py founder/panel/answers --price 6
 python3 skills/founder-plan/compile.py --dir founder                                     # the plan and its verdict
 python3 skills/founder-ceo/org.py --dir founder                                          # the status board, next wave
 python3 skills/founder-ceo/org.py --dir founder --html founder/ceo/status.html --refresh 30  # the same as a page (--lang ja)
+python3 skills/founder-ceo/org.py --dir founder --html founder/ceo/status.html --watch 10    # keep it live during meetings
 python3 skills/founder-ideas/ideas.py rank --budget 40000 --out founder/ideas/shortlist.md  # rank new-business ideas
 ```
 
@@ -246,7 +250,7 @@ skills/founder-brand/        SKILL.md
 skills/founder-ops/          SKILL.md
 skills/founder-launch/       SKILL.md
 skills/founder-plan/         SKILL.md, compile.py
-skills/founder-ceo/          SKILL.md, org.py
+skills/founder-ceo/          SKILL.md, org.py, status_page.py, meetings.py
 skills/founder-ideas/        SKILL.md, ideas.py
 examples/moss-matcha/        a full founder-ceo run on the example café
 tests/                       the tests for every tool

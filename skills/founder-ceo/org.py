@@ -169,6 +169,31 @@ def render_html(rep, refresh=0, running=(), lang="en"):
                           refresh=refresh, running=list(running), lang=lang)
 
 
+def write_html(path, text):
+    """Write the page whole, so a browser reloading it never sees half a file."""
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.replace(tmp, path)
+
+
+def watch(folder, path, every, refresh, running=(), lang="en", rounds=None):
+    """Rewrite the page every `every` seconds, so a meeting shows while it runs.
+    The page reloads itself every `refresh` seconds. Stops on Ctrl-C (or after `rounds`, for tests)."""
+    import time
+    n = 0
+    try:
+        while rounds is None or n < rounds:
+            write_html(path, render_html(report(folder), refresh, running, lang))
+            n += 1
+            if rounds is None or n < rounds:
+                time.sleep(every)
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="founder-ceo status board")
     p.add_argument("--dir", default="founder", help="the founder folder (default ./founder)")
@@ -177,12 +202,17 @@ def main(argv=None):
     p.add_argument("--refresh", type=int, default=0, help="with --html: reload the page every N seconds")
     p.add_argument("--running", default="", help="with --html: departments started and not yet gated, e.g. marketing,ops")
     p.add_argument("--lang", default="en", choices=["en", "ja"], help="with --html: the page's language")
+    p.add_argument("--watch", type=int, default=0, metavar="N",
+                   help="with --html: keep rewriting the page every N seconds until stopped (run it in the background)")
     a = p.parse_args(argv)
+    running = [x.strip() for x in a.running.split(",") if x.strip()]
+    if a.watch:
+        if not a.html:
+            p.error("--watch needs --html")
+        return watch(a.dir, a.html, a.watch, a.refresh or a.watch, running, a.lang)
     rep = report(a.dir)
     if a.html:
-        os.makedirs(os.path.dirname(os.path.abspath(a.html)), exist_ok=True)
-        with open(a.html, "w", encoding="utf-8") as fh:
-            fh.write(render_html(rep, a.refresh, [x.strip() for x in a.running.split(",") if x.strip()], a.lang))
+        write_html(a.html, render_html(rep, a.refresh, running, a.lang))
     sys.stdout.write(json.dumps(rep, indent=2) + "\n" if a.json else render(rep))
     return 0
 
