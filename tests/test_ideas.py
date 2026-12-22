@@ -91,6 +91,25 @@ class Ideas(unittest.TestCase):
                      "まだなし（検証すべき仮説）", "## 除外（条件を外れた案）"):
             self.assertIn(part, text)
 
+    def test_no_time_for_money(self):
+        hourly, product, unmarked = idea("I01"), idea("I02"), idea("I03")
+        hourly["time_for_money"], product["time_for_money"] = True, False
+        kept, out = ideas.rank([hourly, product, unmarked])
+        self.assertEqual(len(kept), 3)  # off unless asked
+        kept, out = ideas.rank([hourly, product, unmarked], no_hourly=True)
+        self.assertEqual([r["id"] for r in kept], ["I02"])
+        self.assertEqual([r["out"] for r in out],
+                         [["paid for the founder's time"], ["not marked as income that outgrows the founder's time"]])
+        bad = idea("I04")
+        bad["time_for_money"] = "no"
+        self.assertEqual(ideas.problems([bad]), ["I04: time_for_money must be true or false"])
+        json.dump({"ideas": [hourly, product]}, open(self.f, "w"))
+        out_md = os.path.join(self.d, "s.md")
+        ideas.main(["rank", "--file", self.f, "--no-time-for-money", "--lang", "ja", "--out", out_md])
+        text = open(out_md, encoding="utf-8").read()
+        self.assertIn("（時間を対価にしない）", text)
+        self.assertIn("時間を対価にする稼ぎ方", text)
+
     def test_missing_file_is_an_error_not_a_crash(self):
         self.assertEqual(ideas.main(["check", "--file", os.path.join(self.d, "nope.json")]), 1)
 

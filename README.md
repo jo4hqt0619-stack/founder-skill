@@ -199,8 +199,9 @@ expensiveness, the optimal and the indifference price.
 stale or waiting, and the next wave that can run. It never runs anything.
 
 **`ideas.py`** checks the idea list, drops ideas over budget, too slow to test or
-scored 1 on pain or pay, and ranks the rest on a weighted score. It never scores
-an idea itself.
+scored 1 on pain or pay (and, with `--no-time-for-money`, ideas that pay only for
+the founder's hours), and ranks the rest on a weighted score. It never scores an
+idea itself.
 
 ```bash
 python3 -m unittest discover -s tests -v

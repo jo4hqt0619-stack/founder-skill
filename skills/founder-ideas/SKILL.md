@@ -51,12 +51,15 @@ missing, in ONE message, at most five questions:
 2. Money and time: the most they can put in before the first sale, and hours a week.
 3. Where: a city (for a local business) or online only.
 4. Wants and won'ts: what they would enjoy, and what they refuse to do (no staff, no
-   inventory, no night work, no selling face to face).
+   inventory, no night work, no selling face to face). Ask too whether income must
+   outgrow their hours (a product, a rental, a system) rather than pay for their
+   time (hourly or per-job work).
 5. Anything already running (with `--adjacent`, or if `founder/` holds a past
    business): its customers, what they ask for, what it is good at.
 
 The brief: those answers, the limits (`--budget`, default the founder's money;
-`--max-days`, default 30), and how many ideas to aim for (`--n`, default 30, about
+`--max-days`, default 30; `--no-time-for-money` if the founder said income must
+outgrow their hours), and how many ideas to aim for (`--n`, default 30, about
 six per scout).
 
 ## Step 2: the scouts
@@ -108,6 +111,12 @@ The rubric (1 to 5), in the brief:
 python3 "${CLAUDE_SKILL_DIR}/ideas.py" check --file founder/ideas/ideas.json
 python3 "${CLAUDE_SKILL_DIR}/ideas.py" rank --file founder/ideas/ideas.json --budget <budget> --max-days <days> --out founder/ideas/shortlist.md
 ```
+
+If the founder does not want to sell their time, the screener also sets
+`"time_for_money": true` (paid by the hour or the job: the founder's hours cap the
+income) or `false` (a product, a rental, a system: income can outgrow their hours)
+on every idea, and `rank` gets `--no-time-for-money`, which drops the `true` ones
+and any left unmarked. Add `--lang ja --currency 円` for a Japanese shortlist.
 
 `check` must pass before `rank`. If fewer than three ideas survive the limits, say
 so; show what the limits killed and ask the founder whether to widen them, before

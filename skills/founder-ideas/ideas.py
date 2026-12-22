@@ -84,6 +84,8 @@ def problems(ideas):
             v = idea.get(f)
             if v is not None and (not isinstance(v, (int, float)) or isinstance(v, bool) or v < 0):
                 out.append("%s: %s must be a number, 0 or more" % (tag, f))
+        if "time_for_money" in idea and not isinstance(idea["time_for_money"], bool):
+            out.append("%s: time_for_money must be true or false" % tag)
         sc = idea.get("scores") or {}
         if sc and not isinstance(sc, dict):
             out.append("%s: scores must be an object" % tag)
@@ -114,6 +116,8 @@ T = {
     "en": {
         "over": "startup about %s, budget %s", "slow": "%s days to a first test, limit %s", "one": "%s scored 1",
         "budget": "budget %s", "days": "first test within %s days",
+        "hourly": "paid for the founder's time", "hourly_unknown": "not marked as income that outgrows the founder's time",
+        "nohourly": "no time-for-money",
         "title": "# Idea shortlist",
         "intro": ("%d ideas screened, %d inside the limits%s. Scores are the screener's judgement out of 5; "
                   "the total is weighted (pain and pay x3, reach, fit and edge x2) out of 100."),
@@ -131,6 +135,8 @@ T = {
     "ja": {
         "over": "初期費用 約%s（予算 %s）", "slow": "最初のテストまで%s日（上限 %s日）", "one": "%sが1点",
         "budget": "予算 %s", "days": "最初のテストは%s日以内",
+        "hourly": "時間を対価にする稼ぎ方", "hourly_unknown": "時間に比例しない稼ぎ方か未記入",
+        "nohourly": "時間を対価にしない",
         "title": "# アイデア候補リスト",
         "intro": ("%d案を審査し、条件内に残ったのは%d案%s。点数は審査担当による5点満点の判断。"
                   "合計は重み付き（切実さと支払い意欲×3、届けやすさ・適性・優位性×2）の100点満点。"),
@@ -152,26 +158,28 @@ LENS_JA = {"problems": "不満の声", "edge": "自分の強み", "adjacent": "�
            "proven-elsewhere": "他地域の成功例"}
 
 
-def out_reasons(idea, budget=None, max_days=None, cur="$", lang="en"):
+def out_reasons(idea, budget=None, max_days=None, cur="$", lang="en", no_hourly=False):
     t = T["ja" if lang == "ja" else "en"]
     why = []
     if budget is not None and idea["startup_estimate"] > budget:
         why.append(t["over"] % (money(idea["startup_estimate"], cur), money(budget, cur)))
     if max_days is not None and idea["days_to_first_test"] > max_days:
         why.append(t["slow"] % (idea["days_to_first_test"], max_days))
+    if no_hourly and idea.get("time_for_money") is not False:
+        why.append(t["hourly"] if idea.get("time_for_money") else t["hourly_unknown"])
     for s in ("pain", "pay"):
         if idea["scores"][s] == 1:
             why.append(t["one"] % t["score"][s])
     return why
 
 
-def rank(ideas, budget=None, max_days=None, cur="$", lang="en"):
+def rank(ideas, budget=None, max_days=None, cur="$", lang="en", no_hourly=False):
     bad = problems(ideas)
     if bad:
         raise IdeaError("fix the idea list first:\n  " + "\n  ".join(bad))
     kept, dropped = [], []
     for idea in ideas:
-        row = dict(idea, total=total(idea), out=out_reasons(idea, budget, max_days, cur, lang))
+        row = dict(idea, total=total(idea), out=out_reasons(idea, budget, max_days, cur, lang, no_hourly))
         (dropped if row["out"] else kept).append(row)
     # higher score first; ties go to the cheaper, faster test
     kept.sort(key=lambda r: (-r["total"], r["days_to_first_test"], r["startup_estimate"], r["id"]))
@@ -179,7 +187,7 @@ def rank(ideas, budget=None, max_days=None, cur="$", lang="en"):
     return kept, dropped
 
 
-def render(kept, dropped, top=3, budget=None, max_days=None, cur="$", lang="en"):
+def render(kept, dropped, top=3, budget=None, max_days=None, cur="$", lang="en", no_hourly=False):
     ja = lang == "ja"
     t = T["ja" if ja else "en"]
     lim = []
@@ -187,6 +195,8 @@ def render(kept, dropped, top=3, budget=None, max_days=None, cur="$", lang="en")
         lim.append(t["budget"] % money(budget, cur))
     if max_days is not None:
         lim.append(t["days"] % max_days)
+    if no_hourly:
+        lim.append(t["nohourly"])
     limits = (t["lab"] + t["sep"].join(lim) + t["rab"]) if lim else ""
     lines = [t["title"], "", t["intro"] % (len(kept) + len(dropped), len(kept), limits), "", t["h_short"], ""]
     if not kept:
@@ -235,6 +245,8 @@ def main(argv=None):
         if name == "rank":
             s.add_argument("--budget", type=float)
             s.add_argument("--max-days", type=int)
+            s.add_argument("--no-time-for-money", action="store_true",
+                           help="drop ideas not marked time_for_money: false")
             s.add_argument("--top", type=int, default=3)
             s.add_argument("--out")
             s.add_argument("--json", action="store_true")
@@ -251,11 +263,11 @@ def main(argv=None):
             sys.stdout.write("%d ideas, all complete\n" % len(ideas))
             return 0
         budget = int(a.budget) if a.budget is not None and a.budget == int(a.budget) else a.budget
-        kept, dropped = rank(ideas, budget, a.max_days, a.currency, a.lang)
+        kept, dropped = rank(ideas, budget, a.max_days, a.currency, a.lang, a.no_time_for_money)
         if a.json:
             sys.stdout.write(json.dumps({"kept": kept, "out": dropped}, indent=2) + "\n")
             return 0
-        text = render(kept, dropped, a.top, budget, a.max_days, a.currency, a.lang)
+        text = render(kept, dropped, a.top, budget, a.max_days, a.currency, a.lang, a.no_time_for_money)
         if a.out:
             with open(a.out, "w", encoding="utf-8") as fh:
                 fh.write(text)
