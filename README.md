@@ -178,6 +178,17 @@ high, volume against its 20-day average, returns and rule-based labels
 fetch prices and news from public sources; every number carries its source and
 time, and anything they cannot fetch is marked as missing, never guessed.
 
+**`plan.py`** turns the same prices into a trade plan per ticker: the setup
+(pullback or breakout), where to get in, the stop (2 ATR or the 20-day low /
+50-day line, never closer than 1 ATR), two targets, the reward-to-risk ratio and,
+with `market/settings.md` (account size, risk per trade), the share count. The
+daily report opens with these plans, and the pulse alerts when a price reaches
+an entry, a stop or a target. They are rules applied to past prices, not advice.
+
+```bash
+python3 skills/us-stock-desk/plan.py market/prices/*.json --account 30000 --risk-pct 1 --out plan.md
+```
+
 **Simulated analysts, not advice.** The desk organises public information. It
 does not know the future, it does not tell you to buy or sell, and it cannot
 see your finances. You make the call.
@@ -221,7 +232,7 @@ skills/founder-brand/        SKILL.md
 skills/founder-ops/          SKILL.md
 skills/founder-launch/       SKILL.md
 skills/founder-plan/         SKILL.md, compile.py
-skills/us-stock-desk/        SKILL.md, indicators.py, session.py
+skills/us-stock-desk/        SKILL.md, indicators.py, plan.py, session.py
 agents/                      the ten US stock desk agents
 tests/                       the tests for every tool
 ```
