@@ -20,6 +20,13 @@ Columns (header names are matched loosely, case and punctuation ignored):
     completion       share who watched the full video, 0 to 100 or 0 to 1
     new_followers    followers gained from the video
     format           your own tag: tutorial, behind the scenes, reply...
+    qualified_views  Creator Rewards qualified views
+    earnings         rewards earned by the video, any currency
+
+With --creator (or --followers / --views-30d) it also reports progress to the
+Creator Rewards thresholds and which videos are long enough to earn:
+
+    python3 tiktok_metrics.py videos.csv --creator --followers 4200 --views-30d 61000
 
 Numbers may be written 1,234 or 12.5K or 1.2M or 45%. A blank cell is missing,
 not zero. A row without views (or with 0 views) is dropped and counted. Metrics
@@ -54,10 +61,16 @@ ALIASES = {
                    "finish rate", "watched full video rate"),
     "new_followers": ("new followers", "followers gained", "followers", "new follower"),
     "format": ("format", "tag", "series", "pillar", "type"),
+    "qualified_views": ("qualified views", "qualified for you views", "qualified fyf views",
+                        "eligible views", "qualified video views"),
+    "earnings": ("earnings", "rewards", "estimated rewards", "estimated earnings", "revenue",
+                 "creator rewards"),
 }
 
 NUMERIC = ("views", "likes", "comments", "shares", "saves", "avg_watch_s", "length_s",
-           "completion", "new_followers")
+           "completion", "new_followers", "qualified_views", "earnings")
+
+LONG_S = 60  # Creator Rewards pays only on videos longer than one minute
 
 
 class MetricsError(Exception):
@@ -86,6 +99,8 @@ def number(v):
     if v is None:
         return None
     s = str(v).strip().lower().replace(",", "").replace(" ", "")
+    for sym in ("$", "\u00a5", "\uffe5", "\u20ac", "\u00a3", "\u5186", "jpy", "usd"):
+        s = s.replace(sym, "")
     if not s or s in ("-", "n/a", "na", "none"):
         return None
     if ":" in s:
@@ -184,11 +199,15 @@ def enrich(v):
     v["watch_share"] = w / L if (w is not None and L) else None
     f = v.get("new_followers")
     v["follows_per_1k"] = f / v["views"] * 1000 if f is not None else None
+    e, q = v.get("earnings"), v.get("qualified_views")
+    v["rpm"] = e / q * 1000 if (e is not None and q) else None
+    v["earn_per_1k_views"] = e / v["views"] * 1000 if e is not None else None
+    v["long"] = None if L is None else L > LONG_S
     return v
 
 
 METRICS = ("views", "engagement", "share_rate", "save_rate", "comment_rate", "watch_share",
-           "completion", "follows_per_1k")
+           "completion", "follows_per_1k", "rpm", "earn_per_1k_views")
 
 
 def diagnose(v, med):
@@ -208,13 +227,66 @@ def diagnose(v, med):
     return out
 
 
-def analyse(videos, dropped=0, columns=()):
+def creator_income(videos, creator=None):
+    """Earnings, RPM, the one-minute rule and progress to the program's thresholds.
+
+    creator: dict with followers, views_30d, follower_goal, views_goal, as_of (date),
+    or None. Thresholds differ by country and change: the defaults are the commonly
+    published 10,000 followers and 100,000 views in 30 days; pass your market's.
+    """
+    has_earn = any(v.get("earnings") is not None for v in videos)
+    known_len = [v for v in videos if v.get("long") is not None]
+    if not has_earn and not known_len and not creator:
+        return None
+    out = {"has_earnings": has_earn}
+    if has_earn:
+        ev = [v for v in videos if v.get("earnings") is not None]
+        out["total_earnings"] = sum(v["earnings"] for v in ev)
+        q = sum(v["qualified_views"] for v in ev if v.get("qualified_views"))
+        e_q = sum(v["earnings"] for v in ev if v.get("qualified_views"))
+        out["rpm"] = e_q / q * 1000 if q else None
+        out["earn_per_1k_views"] = out["total_earnings"] / sum(v["views"] for v in ev) * 1000
+        out["top_earners"] = sorted(ev, key=lambda v: -v["earnings"])[:3]
+    if known_len:
+        longs = [v for v in known_len if v["long"]]
+        out["long_videos"] = len(longs)
+        out["known_length"] = len(known_len)
+        tot = sum(v["views"] for v in known_len)
+        out["long_view_share"] = sum(v["views"] for v in longs) / tot if tot else None
+        out["short_with_views"] = sorted([v for v in known_len if not v["long"]],
+                                         key=lambda v: -v["views"])[:3]
+        out["median_views_long"] = median(v["views"] for v in longs)
+        out["median_views_short"] = median(v["views"] for v in known_len if not v["long"])
+    if creator:
+        fg = creator.get("follower_goal") or 10000
+        vg = creator.get("views_goal") or 100000
+        v30, approx = creator.get("views_30d"), False
+        if v30 is None:
+            dated = [v for v in videos if v["posted"]]
+            if dated:
+                as_of = creator.get("as_of") or max(v["posted"] for v in dated)
+                start = as_of - datetime.timedelta(days=30)
+                v30 = sum(v["views"] for v in dated if start < v["posted"] <= as_of)
+                approx = True
+        fl = creator.get("followers")
+        out["eligibility"] = {
+            "followers": fl, "follower_goal": fg,
+            "views_30d": v30, "views_goal": vg, "views_30d_approx": approx,
+            "followers_ok": None if fl is None else fl >= fg,
+            "views_ok": None if v30 is None else v30 >= vg,
+        }
+    return out
+
+
+def analyse(videos, dropped=0, columns=(), creator=None):
     if not videos:
         raise MetricsError("no videos with views to analyse")
     for v in videos:
         enrich(v)
     med = {m: median(v.get(m) for v in videos) for m in METRICS}
-    skipped = [m for m in METRICS if med[m] is None]
+    earns = any(v.get("earnings") is not None for v in videos)
+    skipped = [m for m in METRICS if med[m] is None
+               and (earns or m not in ("rpm", "earn_per_1k_views"))]
     by_views = sorted(videos, key=lambda v: -v["views"])
     for v in videos:
         v["vs_median_views"] = v["views"] / med["views"] if med["views"] else None
@@ -235,6 +307,7 @@ def analyse(videos, dropped=0, columns=()):
             "median_views": median(x["views"] for x in vs),
             "median_engagement": median(x["engagement"] for x in vs),
             "median_watch_share": median(x["watch_share"] for x in vs),
+            "median_rpm": median(x["rpm"] for x in vs),
         })
     fmt_rows.sort(key=lambda r: -(r["median_views"] or 0))
 
@@ -268,6 +341,7 @@ def analyse(videos, dropped=0, columns=()):
         "formats": fmt_rows,
         "weeks": week_rows,
         "all": by_views,
+        "creator": creator_income(videos, creator),
     }
 
 
@@ -283,6 +357,43 @@ def _n(x):
 
 def _f1(x):
     return "-" if x is None else "%.1f" % x
+
+
+def _money(x):
+    return "-" if x is None else "{:,.2f}".format(x)
+
+
+def render_creator(c):
+    if not c:
+        return []
+    L = ["", "## Creator income", ""]
+    el = c.get("eligibility")
+    if el:
+        f = "-" if el["followers"] is None else _n(el["followers"])
+        L.append("- Followers: %s of %s %s" % (f, _n(el["follower_goal"]),
+                 {True: "(met)", False: "(not yet)", None: "(give --followers)"}[el["followers_ok"]]))
+        L.append("- Views, last 30 days: %s of %s %s%s" % (
+            _n(el["views_30d"]), _n(el["views_goal"]),
+            {True: "(met)", False: "(not yet)", None: "(give --views-30d)"}[el["views_ok"]],
+            " (approximate: lifetime views of videos posted in the window; use the number in "
+            "TikTok Studio)" if el["views_30d_approx"] else ""))
+        L.append("- Thresholds differ by country and change. Check the current Creator Rewards "
+                 "terms for your market.")
+    if "long_videos" in c:
+        L.append("- Videos over 1 minute: %d of %d (%s of views). Only these can earn rewards." % (
+            c["long_videos"], c["known_length"], _pct(c["long_view_share"])))
+        L.append("- Median views: over 1 minute %s, 1 minute or less %s" % (
+            _n(c["median_views_long"]), _n(c["median_views_short"])))
+        if c["short_with_views"]:
+            L.append("- Short videos that drew views but cannot earn (candidates to remake longer): "
+                     + "; ".join("%s (%s)" % (v["name"], _n(v["views"])) for v in c["short_with_views"]))
+    if c["has_earnings"]:
+        L.append("- Earnings in this export: %s" % _money(c["total_earnings"]))
+        L.append("- RPM (earnings per 1,000 qualified views): %s" % _money(c["rpm"]))
+        L.append("- Earnings per 1,000 views (all views): %s" % _money(c["earn_per_1k_views"]))
+        L.append("- Top earners: " + "; ".join("%s (%s)" % (v["name"], _money(v["earnings"]))
+                                              for v in c["top_earners"]))
+    return L
 
 
 def render(res):
@@ -332,13 +443,16 @@ def render(res):
         for d in v["diagnosis"]:
             L.append("  - likely: %s" % d)
     if res["formats"]:
+        rpm = any(r["median_rpm"] is not None for r in res["formats"])
         L += ["", "## By format", "",
-              "| format | videos | median views | median engagement | median watch share |",
-              "| --- | --- | --- | --- | --- |"]
+              "| format | videos | median views | median engagement | median watch share |"
+              + (" median RPM |" if rpm else ""),
+              "| --- | --- | --- | --- | --- |" + (" --- |" if rpm else "")]
         for r in res["formats"]:
             L.append("| %s | %d | %s | %s | %s |" % (
                 r["format"], r["videos"], _n(r["median_views"]),
-                _pct(r["median_engagement"]), _pct(r["median_watch_share"])))
+                _pct(r["median_engagement"]), _pct(r["median_watch_share"]))
+                + (" %s |" % _money(r["median_rpm"]) if rpm else ""))
     if res["weeks"]:
         L += ["", "## By week posted", "", "| week | videos | views |", "| --- | --- | --- |"]
         for w in res["weeks"]:
@@ -352,6 +466,7 @@ def render(res):
             "-" if v["vs_median_views"] is None else "%.2f" % v["vs_median_views"],
             _pct(v["engagement"]), _pct(v["share_rate"]), _pct(v["save_rate"]),
             _pct(v["watch_share"]), _f1(v["follows_per_1k"])))
+    L += render_creator(res.get("creator"))
     L += ["", "Measured against this account's own medians. The causes are rules of thumb: "
           "test the fix on the next video before believing it.", ""]
     return "\n".join(L)
@@ -363,6 +478,12 @@ def _jsonable(res):
     out = dict(res)
     for k in ("top_views", "top_shares", "top_saves", "breakouts", "weak", "all"):
         out[k] = [clean(v) for v in res[k]]
+    if res.get("creator"):
+        c = dict(res["creator"])
+        for k in ("top_earners", "short_with_views"):
+            if k in c:
+                c[k] = [clean(v) for v in c[k]]
+        out["creator"] = c
     return out
 
 
@@ -371,10 +492,22 @@ def main(argv=None):
     ap.add_argument("csv")
     ap.add_argument("--out", help="write the markdown report here")
     ap.add_argument("--json", action="store_true", help="print JSON instead of markdown")
+    ap.add_argument("--creator", action="store_true",
+                    help="report progress to Creator Rewards thresholds")
+    ap.add_argument("--followers", type=float, help="current follower count")
+    ap.add_argument("--views-30d", type=float, help="views in the last 30 days, from TikTok Studio")
+    ap.add_argument("--follower-goal", type=float, default=10000,
+                    help="follower threshold in your market (default 10000)")
+    ap.add_argument("--views-goal", type=float, default=100000,
+                    help="30-day views threshold in your market (default 100000)")
     a = ap.parse_args(argv)
     try:
         videos, dropped, cols = read(a.csv)
-        res = analyse(videos, dropped, cols)
+        creator = None
+        if a.creator or a.followers is not None or a.views_30d is not None:
+            creator = {"followers": a.followers, "views_30d": a.views_30d,
+                       "follower_goal": a.follower_goal, "views_goal": a.views_goal}
+        res = analyse(videos, dropped, cols, creator)
     except MetricsError as e:
         print("error: %s" % e, file=sys.stderr)
         return 2

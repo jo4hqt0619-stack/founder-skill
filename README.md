@@ -117,6 +117,12 @@ list and a posting calendar; `review videos.csv` reads your TikTok Studio export
 and sets next week's goal; `replies` drafts answers to comments for you to post.
 The team never logs in or posts for you.
 
+Two goals: `setup business` for an account that brings customers, or `setup
+creator` for an account that earns from views inside TikTok. The creator goal
+picks a niche with you, checks TikTok's current Creator Rewards rules for your
+country, builds videos that pass one minute (only those earn), and tracks
+followers and 30-day views to eligibility, then RPM by format.
+
 You can also run any one on its own. `/founder-consumer --quick` on an idea you
 are only thinking about is a good way to find out if you should.
 
@@ -151,7 +157,10 @@ expensiveness, the optimal and the indifference price.
 `skills/founder-tiktok/videos.example.csv`) and reports engagement, share, save
 and watch rates, followers per 1,000 views, the top and weakest videos with a
 likely cause, and results by format and by week, all against the account's own
-medians. A missing column is skipped and named, never filled in.
+medians. A missing column is skipped and named, never filled in. With
+`--creator` it adds progress to the Creator Rewards thresholds, RPM, and which
+videos are long enough to earn (example: `skills/founder-tiktok/creator.example.csv`,
+illustrative numbers).
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -200,7 +209,7 @@ skills/founder-brand/        SKILL.md
 skills/founder-ops/          SKILL.md
 skills/founder-launch/       SKILL.md
 skills/founder-plan/         SKILL.md, compile.py
-skills/founder-tiktok/       SKILL.md, team.md, tiktok_metrics.py, videos.example.csv
+skills/founder-tiktok/       SKILL.md, team.md, tiktok_metrics.py, videos.example.csv, creator.example.csv
 tests/                       the tests for every tool
 ```
 

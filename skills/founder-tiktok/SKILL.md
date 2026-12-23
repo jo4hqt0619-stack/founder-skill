@@ -8,11 +8,14 @@ description: >-
   trends and the audience, fill an idea backlog, turn the week's picks into
   scripts, shot lists and edit specs, check every video for guidelines, music and
   claims, schedule it, draft comment replies, and read the account's exported
-  numbers with tiktok_metrics.py to decide next week. The user films and posts;
-  the team never logs in or posts. Use when the user says "run my TikTok",
+  numbers with tiktok_metrics.py to decide next week. Two goals: a business
+  account that brings customers, or a creator account that earns from views
+  inside TikTok (Creator Rewards on videos over one minute, then LIVE gifts and
+  subscriptions). The user films and posts; the team never logs in or posts. Use when the user says "run my TikTok",
   "TikTok team", "TikTok content plan", "what should I post on TikTok", "write
-  TikTok scripts", "review my TikTok analytics", or "make employees for TikTok".
-argument-hint: "[setup | week | review <videos.csv> | replies]"
+  TikTok scripts", "review my TikTok analytics", "make employees for TikTok",
+  "earn money on TikTok", "Creator Rewards", or "monetize my TikTok".
+argument-hint: "[setup [creator|business] | week | review <videos.csv> | replies]"
 ---
 
 # founder-tiktok
@@ -63,20 +66,62 @@ measured against the account's own medians. It never fills a missing number.
 If the path is not expanded, use the base directory Claude Code printed for this
 skill.
 
+## Two goals
+
+The brief records one goal, and every employee works to it.
+
+- **business**: the account brings customers to a business. Success is visits,
+  orders or sign-ups. Video length follows the content.
+- **creator**: the account earns from views inside TikTok, with no business
+  behind it. Success is money paid by TikTok. That changes the work:
+  - The main source is TikTok's Creator Rewards Program, which pays per 1,000
+    qualified views (RPM) on original videos longer than one minute, once the
+    account meets the program's thresholds (commonly published as 18 or older,
+    10,000 followers and 100,000 views in the last 30 days, in the countries
+    where it runs, Japan among them; some sources report a higher follower bar in
+    some countries). Later sources: LIVE gifts and subscriptions, each with its
+    own thresholds. E02 checks the current terms on TikTok's own pages at setup
+    and every month, with links and dates; nobody relies on numbers in this file.
+  - Phase 1, before eligibility: grow followers and 30-day views with videos
+    built to pass one minute, so the account is ready on the first eligible day.
+    Short videos are allowed when they feed the long ones, and say so.
+  - Phase 2, eligible: maximise qualified views on videos over one minute and the
+    RPM by format; keep what earns, drop what does not.
+  - Original only: no reposts, compilations of other people's clips, re-uploads
+    or lightly edited copies. They earn nothing under the program's rules and can
+    get the account removed from it.
+  - Set expectations: RPM is low per view and varies by country, topic and
+    season, and TikTok may cap rewards. The team never promises an income.
+
 ## Mode: setup (first run, or no `founder/tiktok/brief.md`)
 
-1. Read what already exists: `founder/idea.md`, `founder/customer.json`,
-   `founder/panel/results.md`, `founder/marketing.md`, `founder/brand.md`,
-   `founder/offer.md`. If none exist, ask the user five questions in one message:
-   what the business sells, to whom, where, what they can film (place, people on
-   camera, phone only or more), and how many videos a week they can really make.
+1. Ask for the goal if the arguments did not give it: business or creator.
+   - **business**: read what already exists: `founder/idea.md`,
+     `founder/customer.json`, `founder/panel/results.md`, `founder/marketing.md`,
+     `founder/brand.md`, `founder/offer.md`. If none exist, ask the user five
+     questions in one message: what the business sells, to whom, where, what they
+     can film (place, people on camera, phone only or more), and how many videos a
+     week they can really make.
+   - **creator**: ask in one message: their country, that they are 18 or older,
+     current followers and 30-day views (0 is fine), topics they know or enjoy
+     enough to make 100 videos about, whether they will show their face or voice,
+     what they can film, and hours a week. Then spawn **E02** and **E03** in
+     parallel to score three to five candidate niches 1 to 5 on: room for
+     one-minute-plus videos that hold attention, series potential, how many
+     viewers search or watch it, whether the user can keep making it weekly, and
+     whether it is safe for recommendation (no topic TikTok limits). E02 also
+     writes `founder/tiktok/research/program-<date>.md`: the current monetization
+     programs, thresholds and rules for the user's country, from TikTok's pages,
+     linked and dated. Show the user the scores and let them choose the niche.
 2. Spawn **E01** to write `founder/tiktok/brief.md`:
    - who the account is for and what a viewer gets from following it;
    - three or four content pillars;
    - the voice (three adjectives and a line it would and would not say);
    - who appears on camera, where it is filmed, the equipment;
    - cadence (videos a week) and target length;
-   - the 90-day goal as a number, and what "working" looks like at day 30;
+   - the goal (business or creator) and the 90-day target as a number: for a
+     creator before eligibility, followers and 30-day views against the
+     thresholds in the program file; after it, qualified views and RPM;
    - the business account and music rule: original audio or Commercial Music
      Library only.
 3. Show the user the brief in ten lines or fewer and let them correct it. A wrong
@@ -97,7 +142,8 @@ Name the week by ISO week, `week-<YYYY-Www>`, and work in
    `plan.md` with one section per video: title, pillar, format, hook, post date
    and time.
 4. **Make, in sequence per video, in parallel across videos.** **E05** writes the
-   script, then **E06** the shots and `shoot-day.md`, then **E07** the edit spec
+   script (for a creator, every earning video runs past one minute: 61 to 90
+   seconds is the usual target, with a reason to stay at each quarter), then **E06** the shots and `shoot-day.md`, then **E07** the edit spec
    plus a caption (one or two lines, under 150 characters before hashtags) and
    three to five hashtags: a mix of niche and broad, never unrelated trending tags.
 5. **Check.** Spawn **E10** on the whole plan. A FIX goes back to the employee who
@@ -111,11 +157,18 @@ Name the week by ISO week, `week-<YYYY-Www>`, and work in
 
 ## Mode: review `<videos.csv>`
 
-1. Run the tool on the CSV. If the CSV is missing columns, the report says which
+1. Run the tool on the CSV. For a creator, add
+   `--creator --followers <n> --views-30d <n>` from TikTok Studio, and
+   `--follower-goal` and `--views-goal` from the program file; include the
+   `qualified_views` and `earnings` columns once the account earns (shape:
+   `creator.example.csv`, whose numbers are made up for illustration). If the CSV
+   is missing columns, the report says which
    metrics it skipped; pass that on rather than guessing them.
 2. Spawn **E09** with the report. It writes "What the numbers say" at the top of
    `founder/tiktok/retro.md`.
-3. Spawn **E01** to finish the retro: keep, stop, try. One change to the format,
+3. Spawn **E01** to finish the retro: keep, stop, try. For a creator, the retro
+   leads with progress to eligibility, or with RPM and qualified views by format,
+   and names the short videos worth remaking past one minute. One change to the format,
    hook or cadence for next week, tied to a number in the report, and next week's
    goal.
 4. Offer to run **week** with the retro as input.
@@ -139,6 +192,8 @@ The user posts every reply by hand.
   passed off as real, or before-and-afters. Panel quotes from
   `/founder-consumer` are research, never customer quotes.
 - Disclose paid partnerships and gifted products with TikTok's disclosure setting.
+- Creator goal: original videos only; no promised income; program rules are
+  checked on TikTok's own pages, not taken from this file.
 - Trends are dated and linked; anything unconfirmed says so. Numbers come from the
   user or the tool.
 - This skill is not affiliated with TikTok or ByteDance. Guidelines change: E10
@@ -150,6 +205,7 @@ The user posts every reply by hand.
 founder/tiktok/brief.md                      the account brief
 founder/tiktok/research/trends-<date>.md     dated, linked trends
 founder/tiktok/research/audience.md          viewer personas and questions
+founder/tiktok/research/program-<date>.md    creator goal: current program rules
 founder/tiktok/ideas.md                      the backlog
 founder/tiktok/week-<YYYY-Www>/plan.md       scripts, shots, edits, checks
 founder/tiktok/week-<YYYY-Www>/shoot-day.md  what to film, in order

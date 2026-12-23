@@ -102,6 +102,54 @@ class Metrics(unittest.TestCase):
             self.assertTrue(fh.read().startswith("# TikTok metrics"))
 
 
+CREATOR = example("founder-tiktok", "creator.example.csv")
+
+
+class Creator(unittest.TestCase):
+    def test_currency_and_rpm(self):
+        self.assertEqual(tm.number("\u00a52,440"), 2440)
+        self.assertEqual(tm.number("$1.50"), 1.5)
+        path = write_csv(["title", "views", "qualified views", "estimated rewards", "duration"],
+                         [["a", "5000", "4000", "\u00a5200", "1:10"]])
+        videos, _, _ = tm.read(path)
+        v = tm.analyse(videos)["all"][0]
+        self.assertAlmostEqual(v["rpm"], 50.0)
+        self.assertAlmostEqual(v["earn_per_1k_views"], 40.0)
+        self.assertTrue(v["long"])
+
+    def test_example_creator_report(self):
+        videos, d, cols = tm.read(CREATOR)
+        res = tm.analyse(videos, d, cols, {"followers": 8600, "views_30d": None,
+                                           "follower_goal": 10000, "views_goal": 100000})
+        c = res["creator"]
+        self.assertEqual(c["total_earnings"], 24180)
+        self.assertEqual(c["long_videos"], 9)
+        self.assertEqual(c["short_with_views"][0]["name"], "Knife skills in 15 seconds")
+        self.assertFalse(c["eligibility"]["followers_ok"])
+        self.assertTrue(c["eligibility"]["views_ok"])
+        self.assertTrue(c["eligibility"]["views_30d_approx"])
+        text = tm.render(res)
+        self.assertIn("## Creator income", text)
+        self.assertIn("median RPM", text)
+
+    def test_exactly_one_minute_does_not_count_as_long(self):
+        path = write_csv(["title", "views", "length_s"], [["a", "10", "60"], ["b", "10", "61"]])
+        videos, _, _ = tm.read(path)
+        res = tm.analyse(videos)
+        self.assertEqual(res["creator"]["long_videos"], 1)
+
+    def test_no_creator_section_without_its_data(self):
+        path = write_csv(["title", "views"], [["a", "10"]])
+        videos, _, _ = tm.read(path)
+        self.assertIsNone(tm.analyse(videos)["creator"])
+
+    def test_cli_creator_flags(self):
+        out = os.path.join(tempfile.mkdtemp(), "r.md")
+        self.assertEqual(tm.main([CREATOR, "--followers", "24000", "--views-30d", "870000", "--out", out]), 0)
+        with open(out, encoding="utf-8") as fh:
+            self.assertIn("24,000 of 10,000 (met)", fh.read())
+
+
 class Team(unittest.TestCase):
     def test_ten_employees(self):
         with open(os.path.join(SKILLS_DIR, "founder-tiktok", "team.md"), encoding="utf-8") as fh:
