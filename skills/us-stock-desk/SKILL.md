@@ -76,7 +76,10 @@ argument-hint: "[空欄=デイリー全体] | --research | <TICKER ...> | --quic
 - indicators.py: <このスキルの indicators.py の絶対パス>
 - 価格データの取り方（Tiingo。トークンは環境に保存済みで、通信時に自動で付く）:
   `curl -sS "https://api.tiingo.com/tiingo/daily/<ticker小文字>/prices?startDate=<1年と1か月前 YYYY-MM-DD>" -o market/prices/<TICKER>.json`
-  ヘッダーやトークンは自分で付けない。返ってきたのがエラー（`{"detail": ...}` のような
+  ヘッダーやトークンは自分で付けない。**無料プランは1時間に50回まで**なので、1回の
+  実行で取るのは最大40銘柄。順番は SPY・QQQ・IWM → 候補リスト → スクリーナーの上位
+  → セクターETF。同じ日に取った `market/prices/<TICKER>.json` があれば取り直さない。
+  スクリーナーは日足を取る前に候補を8銘柄以内に絞る。返ってきたのがエラー（`{"detail": ...}` のような
   オブジェクト）なら「未取得」とし、エラー文を書く。Tiingo が使えなければ、ユーザーが
   置いたCSVか、信頼できる相場ページの数値を出典つきで使い、計算が要る指標は「未取得」。
   ボット確認やログインのあるサイトは回避しない。
